@@ -369,10 +369,11 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertEqual(self.records()[-1]['skill'], '真实动物声音')
         self.assertEqual(self.records()[-1]['status'], 'independent')
 
-    def test_original_story_art(self):
+    def test_bundled_story_comics(self):
         self.page.evaluate("start([E.find(q=>q.id==='e-retell-apple')],'test')")
         expect(self.page.locator('.story-strip .story-pic')).to_have_count(3)
-        expect(self.page.locator('.story-strip svg text')).to_have_count(0)
+        expect(self.page.locator('.story-strip img.comic-pic')).to_have_count(3)
+        self.page.wait_for_function("Array.from(document.querySelectorAll('.story-strip img.comic-pic')).every(img=>img.complete&&img.naturalWidth===512)")
         self.page.get_by_role('button', name='独立回答').click()
         self.assertEqual(self.records()[-1]['skill'], '连续图卡复述')
 

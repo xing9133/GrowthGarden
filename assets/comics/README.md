@@ -1,0 +1,16 @@
+# 内置原创漫画图卡
+
+AI辅助生成的虚构角色与场景，不基于任何儿童照片或个人资料。四组三格原图独立裁切、压缩为512×512 JPEG，保持事件顺序；用于亲子阅读和语言练习，不是标准化测评。种花故事需要家长说明持续照料及时间流逝。积木拿出和收回的动作存在相似性，若孩子理解不同，允许解释、提示或跳过。
+
+- sf-apple-1.jpg
+- sf-apple-2.jpg
+- sf-apple-3.jpg
+- sf-blocks-1.jpg
+- sf-blocks-2.jpg
+- sf-blocks-3.jpg
+- sf-flower-1.jpg
+- sf-flower-2.jpg
+- sf-flower-3.jpg
+- sf-paint-1.jpg
+- sf-paint-2.jpg
+- sf-paint-3.jpg
