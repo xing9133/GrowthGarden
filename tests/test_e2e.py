@@ -175,5 +175,39 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.locator('[data-nav=review]').click()
         expect(self.page.get_by_role('heading', name='今天有 0 个可复习内容')).to_be_visible()
 
+    def test_live_vocabulary(self):
+        self.page.locator('.module').filter(has_text='看图认物').click()
+        self.page.locator('#kind').select_option('live')
+        self.page.locator('#cat').select_option('空间与方位')
+        self.page.get_by_role('button', name='开始游戏').click()
+        self.page.get_by_role('button', name='独立回答').click()
+        self.assertIn('现实应用', self.records()[-1]['title'])
+
+    def test_offline_instructions(self):
+        self.page.locator('.module').filter(has_text='指令小游戏').click()
+        self.page.locator('#instrType').select_option('offline')
+        self.page.locator('#steps').select_option('2')
+        self.page.get_by_role('button', name='开始游戏').click()
+        self.page.get_by_role('button', name='提示后回答').click()
+        self.assertEqual(self.records()[-1]['skill'], '真实生活指令')
+
+    def test_three_step_screen(self):
+        self.start('指令小游戏', steps='3')
+        names = self.page.evaluate('qNow().seq.map(id=>byId[id].name)')
+        self.assertEqual(len(names), 3)
+        for name in names:
+            self.page.get_by_role('button', name=name, exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+        self.assertEqual(self.records()[-1]['attempts'], 3)
+
+    def test_photo_coverage_and_search(self):
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.get_by_role('heading', name='词汇库与图片覆盖')).to_be_visible()
+        self.page.locator('#photoSearch').fill('高铁')
+        expect(self.page.locator('#photoWord option')).to_have_count(1)
+        expect(self.page.locator('#photoWord')).to_have_value('highspeed')
+        expect(self.page.get_by_role('heading', name='公共素材审核')).to_be_visible()
+
 if __name__ == '__main__': unittest.main(verbosity=2)
+
 
