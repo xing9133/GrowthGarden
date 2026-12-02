@@ -49,7 +49,7 @@ class GrowthGardenE2E(unittest.TestCase):
         return self.page.evaluate('byId[qNow().correct].name')
 
     def test_home_and_mobile(self):
-        expect(self.page.locator('.module')).to_have_count(4)
+        expect(self.page.locator('.module')).to_have_count(6)
         self.page.set_viewport_size({'width': 390, 'height': 844})
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         self.start('看图认物')
@@ -126,4 +126,54 @@ class GrowthGardenE2E(unittest.TestCase):
         expect(self.page.locator('.stat b').first).to_have_text('1')
         self.assertEqual(self.records()[0]['status'], 'independent')
 
+    def test_comprehension_spatial(self):
+        self.page.locator('.module').filter(has_text='听懂问题').click()
+        self.page.locator('#skill').select_option('空间方位')
+        self.page.locator('#level').select_option('2')
+        self.page.get_by_role('button', name='开始游戏').click()
+        expect(self.page.locator('.spatial-pic')).to_have_count(3)
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+        self.assertEqual(self.records()[-1]['skill'], '空间方位')
+
+    def test_cognition_memory(self):
+        self.page.locator('.module').filter(has_text='动动脑筋').click()
+        self.page.locator('#cogSkill').select_option('短时记忆')
+        self.page.get_by_role('button', name='开始游戏').click()
+        expect(self.page.locator('.sample-strip')).to_be_visible()
+        expect(self.page.locator('.opt')).to_have_count(0)
+        self.page.get_by_role('button', name='我记住了').click()
+        expect(self.page.locator('.sample-strip')).to_have_count(0)
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        self.assertEqual(self.records()[-1]['mode'], 'cognition')
+
+    def test_life_and_weekly_summary(self):
+        self.page.locator('.module').filter(has_text='生活小课堂').click()
+        self.page.locator('#lifeSkill').select_option('精细动作')
+        self.page.get_by_role('button', name='开始游戏').click()
+        self.page.get_by_role('button', name='提示后回答').click()
+        self.assertEqual(self.records()[-1]['mode'], 'life')
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('.week-row')).to_have_count(7)
+        expect(self.page.get_by_role('heading', name='近期建议巩固的内容')).to_be_visible()
+
+    def test_focus_setting_and_short_daily(self):
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#limit').select_option('1')
+        self.page.locator('#focus').select_option('understand')
+        self.page.get_by_role('button', name='保存设置').click()
+        self.page.reload()
+        self.page.locator('[data-nav=home]').click()
+        self.page.get_by_role('button', name='开始今日小游戏', exact=False).click()
+        self.assertEqual(self.page.evaluate('qNow().mode'), 'understand')
+        self.assertEqual(self.page.evaluate('session.qs.length'), 1)
+
+    def test_skipped_not_in_same_day_review(self):
+        self.start('看图认物')
+        self.page.get_by_role('button', name='暂时跳过').click()
+        self.assertEqual(self.records()[-1]['status'], 'skipped')
+        self.page.locator('[data-nav=review]').click()
+        expect(self.page.get_by_role('heading', name='今天有 0 个可复习内容')).to_be_visible()
+
 if __name__ == '__main__': unittest.main(verbosity=2)
+
