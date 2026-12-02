@@ -1,4 +1,4 @@
-# GrowthGarden · 儿童语言认知成长乐园 V2.3
+# GrowthGarden · 儿童语言认知成长乐园 V2.5
 
 通用家庭陪伴训练平台，不提供诊断或标准化评估。默认每轮3道题，可设1–10题，随时休息、跳过、结束。
 
@@ -31,12 +31,12 @@
 
 ## 测试
 ```sh
-node --test tests/test_logic.cjs
+node --test tests/test_logic.cjs tests/test_pwa.cjs
 pip install -r requirements.txt
 python -m playwright install chromium
 python -m unittest discover -s tests -v
 ```
-25项核心逻辑测试已通过等效 JavaScript 执行（模拟 DOM 和本地存储）。27项 Playwright 浏览器测试已编写，尚未获得 GitHub 云端执行结果。照片包工作流也尚未取得执行结果。三者不能混为一谈。
+28项应用逻辑测试和4项离线缓存逻辑测试已通过等效 JavaScript 执行（模拟 DOM、本地存储、Cache API 与 URL）。29项 Playwright 浏览器测试已编写，尚未获得 GitHub 云端执行结果。照片包工作流也尚未取得执行结果。三者不能混为一谈。
 
 ## 隐私
 公开仓库不得出现儿童姓名、照片、医院资料、语音或个人训练记录。记录留在本地；导出的备份请私下保存，勿提交。浏览器语音服务可能联网。不同设备、浏览器和网页来源之间不会自动同步。无需 API 密钥。
@@ -45,4 +45,13 @@ python -m unittest discover -s tests -v
 公共照片实际入库与泛化、真实情景插图、视觉清晰度实测、注意力与执行功能训练深化、家长观察记录、PWA 离线与可选 AI 辅助。AI 不应自行评价儿童语言能力。
 
 ## 开源参考项目
-见 [docs/open-source-references.md](docs/open-source-references.md)。本次采用独立实现，未复制第三方源码或引入图库素材。后续素材须逐项核对授权与署名。
+见 [docs/open-source-references.md](docs/open-source-references.md)。应用采用独立实现。V2.5 已导入5个 Mulberry SVG 教学图标，不是照片；保留原始内容及单独的 CC BY-SA 4.0 授权。后续素材须逐项核对授权与署名。
+
+## V2.5 · 安装、重点词汇与公共教学图标
+- HTTPS 或 localhost 环境下注册 Service Worker；同源相对路径，适配 GitHub Pages 子目录。离线缓存只包含公开静态资源，不缓存任何家庭数据或第三方请求。
+- 首次联网加载后，家长中心 → 安装与离线使用 → 检查离线资源。浏览器支持时可添加到主屏幕。当前安装图标为 SVG，旧版浏览器及 iOS 兼容性仍需实机验证。
+- 更新由家长确认后重新打开；每次改变公开应用资源时须更新 sw.js VERSION，确保缓存版本一致。直接打开 HTML 仍可练习，但无 Service Worker 安装能力。
+- 家长中心 → 我的重点词汇，可搜索600项并选择最多40项；支持听词找图、分层命名（59词专项范围内且具备清晰图示）、现实应用，每轮最多3题。缺图不自动计分。
+- 首批5个 Mulberry 原始 SVG 已实际入库，可在家长真实图片库搜索狗、自行车、上衣、手机、画画查看。仅为教学预览，未用于计分，未宣称实际视觉适宜性已逐一验证。参见 assets/symbols/credits.json。
+- 已有的真实照片包下载仍待 GitHub Actions 执行；这次引入的是开放图标，而非照片。
+- 29项浏览器脚本包含离线重载和重点词汇测试，目前云端执行结果尚未获取。模拟逻辑测试不等同于真实设备安装或离线验收。
