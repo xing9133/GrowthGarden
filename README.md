@@ -1,22 +1,30 @@
-# GrowthGarden · 儿童语言认知成长乐园
+# GrowthGarden · 儿童语言认知成长乐园 V1.4
 
-通用家庭陪伴训练网页（V1.0.1）。不用于诊断，不替代专业评估。默认每轮3道题，支持随时暂停、跳过、结束。当前图片为图标占位，后续更新真实图片。
+通用家庭陪伴训练平台，不提供诊断或标准化评估。默认每轮3道题，可设1–10题，随时休息、跳过、结束。
 
-## 使用
-直接打开 `index.html`，或启动 `python -m http.server 8000` 后访问 `http://localhost:8000`。中文语音依赖浏览器和操作系统；请人工验证实际发音。无需付费 API。
+## 功能与数据
+- 214词汇（169个有当前可用图示，45个需清晰照片），认识、听词选图、命名、用途、相似辨别。
+- 65理解题（55道当前可用），按类别及三级难度筛选；内置SVG空间关系示意图。
+- 44表达情景、10指令题（部分待照片）、30认知小游戏、24生活和线下活动。
+- 家长可指定训练重点、词汇主题，查看七日记录及已练习的待巩固内容。
+- 每个词可添加最多3张本地照片，图片压缩后保存在本浏览器，不上传；暂不随JSON备份迁移。未添加真实照片的易混淆词不会进入自动判断。
+- 跳过不算错误，当天不自动重复；独立完成按间隔复习，提示后完成安排巩固。
+- 表情图标及情景线索并非真实照片，不能据此作临床评价。用线下真实物品及互动帮助泛化。
 
-## GitHub Pages
-新建公开仓库 `GrowthGarden`，将此目录中的内容（含隐藏目录 `.github`）放入 `main` 根目录。Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save。等待 GitHub 的实际部署结果。
+## 使用与部署
+直接打开 index.html 或使用 python -m http.server 8000。GitHub Pages: Settings → Pages → Deploy from a branch → main / (root) → Save。实际网站以部署结果为准。中文语音依赖系统。
 
-## 浏览器自动测试
-GitHub Actions 的 Browser E2E workflow 在 push、PR 或手动运行时执行七项 Chromium 测试。
-本地运行：
+## 测试
 ```sh
+node --test tests/test_logic.cjs
 pip install -r requirements.txt
 python -m playwright install chromium
 python -m unittest discover -s tests -v
 ```
-覆盖首页/手机布局、认物/刷新持久化、理解题与复习、表达、两步指令、休息/跳过/结束、导出导入与设置。当前编写环境的 Chromium 拒绝访问本地 HTTP 与 file 地址（ERR_BLOCKED_BY_ADMINISTRATOR），七项均未进入实际页面断言；必须在 CI 中重新运行。未测试真实设备发音。
+9项核心逻辑测试的等效测试已通过（模拟DOM和本地存储）。12项Playwright浏览器测试已编写，尚未获得云端执行结果。两类测试不可混为一谈。
 
 ## 隐私
-公开代码不得包含儿童姓名、评估资料、照片、语音、训练记录。练习记录存储在浏览器 localStorage 中，导出 CSV/JSON 仅供家长私下保存，切勿提交到 GitHub。浏览器语音服务可能联网。GitHub Pages 与本地文件是不同来源，迁移旧记录需在旧网页导出 JSON 后在新网页导入；记录并不会自动同步到其他设备。公开部署不等于私密账号系统。此版本没有后端，也没有用户认证。
+公开仓库中不得出现儿童姓名、照片、医院资料、语音或个人训练记录。记录留在本地；导出的备份请私下保存，勿提交。浏览器语音服务可能联网。不同设备、浏览器和网页来源之间不会自动同步。无需API密钥。
+
+## 后续重点
+继续扩充至600个经过人工核对的核心词汇，依法收录真实照片（见 docs/photo-sources.md），完善图像泛化、线下指令、家长画像、PWA和无账号本地使用；AI功能应为可选项。
