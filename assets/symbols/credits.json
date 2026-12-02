@@ -1,0 +1,39 @@
+{
+  "author": "Steve Lee",
+  "collection": "Mulberry Symbols",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "Unmodified SVG files; renamed destination filenames. Teaching examples only; not photographs.",
+  "items": [
+    {
+      "word": "dog",
+      "path": "assets/symbols/dog.svg",
+      "source": "https://github.com/mulberrysymbols/mulberry-symbols/blob/master/docs/assets/examples/dog.svg",
+      "blob": "323ac956ae6f1ddadf7b5107872ea1fa944919bd"
+    },
+    {
+      "word": "bike",
+      "path": "assets/symbols/bike.svg",
+      "source": "https://github.com/mulberrysymbols/mulberry-symbols/blob/master/docs/assets/examples/bicycle.svg",
+      "blob": "0591b3d92b7d5cc853c15b99adf522f9e8d70945"
+    },
+    {
+      "word": "shirt",
+      "path": "assets/symbols/shirt.svg",
+      "source": "https://github.com/mulberrysymbols/mulberry-symbols/blob/master/docs/assets/examples/shirt.svg",
+      "blob": "7ddcff849b6f9c4951a935925ecd3f47a155c8cf"
+    },
+    {
+      "word": "phone",
+      "path": "assets/symbols/phone.svg",
+      "source": "https://github.com/mulberrysymbols/mulberry-symbols/blob/master/docs/assets/examples/iPhone.svg",
+      "blob": "e5f0540fcc0e3aabf86b6ae2918a5ee75a862725"
+    },
+    {
+      "word": "draw",
+      "path": "assets/symbols/draw.svg",
+      "source": "https://github.com/mulberrysymbols/mulberry-symbols/blob/master/docs/assets/examples/art.svg",
+      "blob": "b7ca26e162dc7c3ff9d29f9e11a763bb6c922107"
+    }
+  ]
+}
