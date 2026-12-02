@@ -1,0 +1,28 @@
+name: Build public photo pack
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/photo-manifest.json'
+      - 'scripts/build_photo_pack.py'
+      - '.github/workflows/photo-pack.yml'
+permissions:
+  contents: read
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: python scripts/build_photo_pack.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: growthgarden-photo-pack
+          path: dist/
+          if-no-files-found: error
