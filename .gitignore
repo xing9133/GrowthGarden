@@ -4,3 +4,8 @@ __pycache__/
 .env
 GrowthGarden_backup_*.json
 GrowthGarden_records*.csv
+
+GrowthGarden_photos_*.json
+dist/
+playwright-report/
+test-results/
