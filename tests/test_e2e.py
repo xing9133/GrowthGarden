@@ -403,6 +403,17 @@ class GrowthGardenE2E(unittest.TestCase):
             self.page.get_by_role('button', name=name, exact=True).click()
         self.assertEqual(self.records()[-1]['storyMedia'], 'comic')
 
+    def test_new_comic_stories_and_report(self):
+        for story in ['brush','rain','school','delivery']:
+            self.page.evaluate("(story)=>openStoryBook(story)", story)
+            for i in range(3):
+                self.page.wait_for_function("document.querySelector('.book-page img.comic-pic')?.naturalWidth >= 100")
+                if i < 2:
+                    self.page.get_by_role('button', name='下一页', exact=True).click()
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.get_by_role('heading', name='近28天练习观察')).to_be_visible()
+        expect(self.page.get_by_text('暂无符合条件的巩固项目。')).to_be_visible()
+
 if __name__ == '__main__': unittest.main(verbosity=2)
 
 

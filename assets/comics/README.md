@@ -14,3 +14,6 @@ AI辅助生成的虚构角色与场景，不基于任何儿童照片或个人资
 - sf-paint-1.jpg
 - sf-paint-2.jpg
 - sf-paint-3.jpg
+
+## V2.9
+New AI-assisted original comic panels: brush, rain, school, delivery. Generated in a four-story contact sheet, individually cropped inside borders and compressed to JPEG (maximum 400 pixels). No text overlay, real child likeness or third-party character requested. Each story has three images, integrated into existing story ordering, retelling and picture book. Remaining four stories use prior illustrative fallback.
