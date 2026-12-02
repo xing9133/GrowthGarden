@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "成长乐园 · 家庭训练",
+  "short_name": "成长乐园",
+  "lang": "zh-CN",
+  "description": "家庭陪伴式语言、认知及生活小游戏",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffdf7",
+  "theme_color": "#337e66",
+  "icons": [
+    {
+      "src": "assets/garden-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/garden-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
