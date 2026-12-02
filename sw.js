@@ -1,0 +1,32 @@
+/* Public static application shell only; never intercept personal data or external services. */
+const VERSION='2.4.0';
+const SCOPE=self.registration.scope;
+const PREFIX='growthgarden-shell:'+SCOPE+':';
+const CACHE=PREFIX+VERSION;
+const SHELL=['index.html','manifest.webmanifest','assets/garden-icon.svg','assets/garden-maskable.svg'].map(p=>new URL(p,SCOPE).href);
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ try{await cache.addAll(SHELL.map(url=>new Request(url,{cache:'reload'})))}catch(error){await caches.delete(CACHE);throw error}
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
+ await self.clients.claim();
+})()));
+self.addEventListener('message',event=>{
+ if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());
+ if(event.data?.type==='CHECK_OFFLINE')event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  const ready=(await Promise.all(SHELL.map(url=>cache.match(url)))).every(Boolean);
+  event.ports?.[0]?.postMessage({ready,version:VERSION});
+ })());
+});
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==new URL(SCOPE).origin||!url.href.startsWith(SCOPE))return;
+ // Use only this version's fully installed shell, so updates cannot mix versions.
+ if(req.mode==='navigate'&&(url.pathname===new URL(SCOPE).pathname||url.pathname===new URL('index.html',SCOPE).pathname)){
+  event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(SHELL[0])||fetch(req)})());return;
+ }
+ if(!SHELL.includes(url.href))return;
+ event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(url.href)||fetch(req)})());
+});
