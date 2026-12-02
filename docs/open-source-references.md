@@ -25,3 +25,6 @@ Reviewed 2026-12-03. The current GrowthGarden implementation is original JavaScr
 2. Improve authentic story illustrations and natural sound library under separate licenses.
 3. PWA offline cache and mobile interaction validation; no external audio/network without clear parent control.
 4. Optional AI supports adult planning, not autonomous child evaluation; no private data sent by default.
+
+## V2.5 asset import
+Five original Mulberry examples are now stored locally under `assets/symbols/` with individual source URLs and source blob SHAs in `credits.json`. License: CC BY-SA 4.0, Mulberry Symbols by Steve Lee. They are caregiver teaching previews, not photographs or automatically scored stimuli. No upstream application code was copied. The PWA caches these public static assets.
