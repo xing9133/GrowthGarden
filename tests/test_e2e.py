@@ -263,7 +263,69 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertTrue(self.page.evaluate("session.title.startsWith('第3周')"))
         self.assertLessEqual(self.page.evaluate('session.qs.length'), 3)
 
+    def test_visual_search(self):
+        self.page.locator('.module').filter(has_text='动动脑筋').click()
+        self.page.locator('#cogSkill').select_option('视觉搜索')
+        self.page.get_by_role('button', name='开始游戏').click()
+        expect(self.page.locator('.opt')).to_have_count(6)
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+
+    def test_rule_switch(self):
+        self.page.locator('.module').filter(has_text='动动脑筋').click()
+        self.page.locator('#cogSkill').select_option('规则切换')
+        self.page.get_by_role('button', name='开始游戏').click()
+        names = self.page.evaluate('qNow().targets.map(id=>byId[id].name)')
+        self.page.get_by_role('button', name=names[0], exact=True).click()
+        expect(self.page.get_by_text('现在换一个规则。', exact=True)).to_be_visible()
+        self.page.get_by_role('button', name=names[1], exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+
+    def test_stopgo(self):
+        self.page.locator('.module').filter(has_text='动动脑筋').click()
+        self.page.locator('#cogSkill').select_option('停走控制')
+        self.page.get_by_role('button', name='开始游戏').click()
+        signals = self.page.evaluate('qNow().signals')
+        for signal in signals:
+            self.page.locator('.opt').get_by_text('出发' if signal == 'go' else '停一下', exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+
+    def test_audio_focus(self):
+        self.page.locator('.module').filter(has_text='动动脑筋').click()
+        self.page.locator('#cogSkill').select_option('听觉注意')
+        self.page.get_by_role('button', name='开始游戏').click()
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        expect(self.page.get_by_text('先听一下声音提示。')).to_be_visible()
+        self.page.get_by_role('button', name='听声音提示').click()
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+
+    def test_request_card_pauses_without_score(self):
+        self.start('看图认物')
+        self.page.locator('.request-panel summary').click()
+        self.page.get_by_role('button', name='我想喝水').click()
+        expect(self.page.get_by_role('heading', name='休息一下吧！')).to_be_visible()
+        self.assertEqual(self.page.evaluate('db.records.length'), 0)
+        self.page.get_by_role('button', name='我准备好了').click()
+        expect(self.page.locator('.opt')).to_have_count(3)
+
+    def test_routine_and_observations(self):
+        self.page.locator('.routine-card').nth(1).get_by_role('button', name='跳过').click()
+        self.page.locator('.routine-card').nth(2).get_by_role('button', name='做过了').click()
+        self.page.reload()
+        expect(self.page.locator('.routine-card').nth(1)).to_contain_text('今天跳过')
+        expect(self.page.locator('.routine-card').nth(2)).to_contain_text('做过了')
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#obsWill').select_option('3')
+        self.page.locator('#obsTransfer').select_option('3')
+        self.page.get_by_role('button', name='保存本次观察').click()
+        expect(self.page.locator('#obsStatus')).to_have_text('观察已保存')
+        data = self.page.evaluate("JSON.parse(localStorage.getItem('growthGarden-v1-local'))")
+        self.assertEqual(data['records'], [])
+        self.assertEqual(data['observations'][-1]['will'], '想休息或停止')
+
 if __name__ == '__main__': unittest.main(verbosity=2)
+
 
 
 
