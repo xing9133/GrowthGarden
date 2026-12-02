@@ -66,7 +66,9 @@ class GrowthGardenE2E(unittest.TestCase):
         expect(self.page.locator('.stat b').first).to_have_text('1')
 
     def test_wrong_then_correct_and_review(self):
-        self.start('听懂问题')
+        self.page.locator('.module').filter(has_text='听懂问题').click()
+        self.page.locator('#skill').select_option('基础分类')
+        self.page.get_by_role('button', name='开始游戏').click()
         answer = self.answer()
         wrong = next(b for b in self.page.locator('.opt').all() if b.get_attribute('aria-label') != answer)
         wrong.click()
@@ -78,7 +80,9 @@ class GrowthGardenE2E(unittest.TestCase):
         expect(self.page.locator('.question h1')).to_be_visible()
 
     def test_manual_expression(self):
-        self.start('看图说话')
+        self.page.locator('.module').filter(has_text='看图说话').click()
+        self.page.locator('#expressSkill').select_option('完整句子')
+        self.page.get_by_role('button', name='开始游戏').click()
         self.page.get_by_role('button', name='提示后回答').click()
         self.assertEqual(self.records()[-1]['status'], 'prompted')
         self.page.get_by_role('button', name='下一题').click()
@@ -122,7 +126,7 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertIn('独立完成', d2.value.path().read_text(encoding='utf-8-sig'))
         self.page.get_by_role('button', name='清空记录').click()
         self.assertEqual(self.records(), [])
-        self.page.locator('input[type=file]').set_input_files(str(path))
+        self.page.locator('input[onchange="importJSON(this)"]').set_input_files(str(path))
         expect(self.page.locator('.stat b').first).to_have_text('1')
         self.assertEqual(self.records()[0]['status'], 'independent')
 
@@ -208,6 +212,58 @@ class GrowthGardenE2E(unittest.TestCase):
         expect(self.page.locator('#photoWord')).to_have_value('highspeed')
         expect(self.page.get_by_role('heading', name='公共素材审核')).to_be_visible()
 
+    def test_retrieval_cues(self):
+        self.start('看图认物', kind='retrieve')
+        self.page.get_by_role('button', name='语义提示').click()
+        self.page.get_by_role('button', name='首音提示').click()
+        self.page.get_by_role('button', name='独立回答').click()
+        self.assertEqual(self.records()[-1]['status'], 'prompted')
+        self.assertEqual(self.records()[-1]['cueType'], 'phonemic')
+        self.page.get_by_role('button', name='下一题').click()
+        self.page.get_by_role('button', name='示范名称').click()
+        self.page.get_by_role('button', name='提示后回答').click()
+        self.assertEqual(self.records()[-1]['status'], 'learning')
+        self.assertEqual(self.records()[-1]['cueType'], 'model')
+
+    def test_listening_comprehension(self):
+        self.page.locator('.module').filter(has_text='听懂问题').click()
+        self.page.locator('#skill').select_option('听短句与故事')
+        self.page.get_by_role('button', name='开始游戏').click()
+        expect(self.page.locator('.opt')).to_have_count(0)
+        self.page.get_by_role('button', name='听小故事').click()
+        self.page.get_by_role('button', name='独立回答').click()
+        self.assertEqual(self.records()[-1]['skill'], '听短句与故事')
+        self.assertEqual(self.records()[-1]['replays'], 1)
+
+    def test_story_ordering(self):
+        self.page.locator('.module').filter(has_text='看图说话').click()
+        self.page.locator('#expressSkill').select_option('故事图卡排序')
+        self.page.get_by_role('button', name='开始游戏').click()
+        expect(self.page.locator('.story-pic')).to_have_count(3)
+        names = self.page.evaluate('qNow().seq.map(id=>byId[id].name)')
+        for name in names:
+            self.page.get_by_role('button', name=name, exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+
+    def test_story_retelling(self):
+        self.page.locator('.module').filter(has_text='看图说话').click()
+        self.page.locator('#expressSkill').select_option('连续图卡复述')
+        self.page.get_by_role('button', name='开始游戏').click()
+        expect(self.page.locator('.story-strip .story-pic')).to_have_count(3)
+        self.page.get_by_role('button', name='提示后回答').click()
+        self.assertEqual(self.records()[-1]['skill'], '连续图卡复述')
+
+    def test_four_week_course(self):
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#courseWeek').select_option('3')
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('#courseWeek')).to_have_value('3')
+        self.page.get_by_role('button', name='开始本周小练习').click()
+        self.assertTrue(self.page.evaluate("session.title.startsWith('第3周')"))
+        self.assertLessEqual(self.page.evaluate('session.qs.length'), 3)
+
 if __name__ == '__main__': unittest.main(verbosity=2)
+
 
 
