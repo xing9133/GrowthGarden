@@ -296,7 +296,8 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.get_by_role('button', name='开始游戏').click()
         self.page.get_by_role('button', name=self.answer(), exact=True).click()
         expect(self.page.get_by_text('先听一下声音提示。')).to_be_visible()
-        self.page.get_by_role('button', name='听声音提示').click()
+        self.page.get_by_text('家长朗读提示', exact=True).click()
+        self.page.get_by_role('button', name='家长已朗读').click()
         self.page.get_by_role('button', name=self.answer(), exact=True).click()
         self.assertEqual(self.records()[-1]['status'], 'independent')
 
