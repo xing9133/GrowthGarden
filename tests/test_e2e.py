@@ -325,7 +325,37 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertEqual(data['records'], [])
         self.assertEqual(data['observations'][-1]['will'], '想休息或停止')
 
+    def test_offline_shell_and_local_records(self):
+        if os.getenv('TEST_FILE_MODE') == '1':
+            self.skipTest('Service workers require a secure HTTP origin')
+        self.page.evaluate("navigator.serviceWorker.ready")
+        self.page.wait_for_function("!!navigator.serviceWorker.controller")
+        self.start('看图认物')
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        self.context.set_offline(True)
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('.stat b').first).to_have_text('1')
+        self.page.get_by_role('button', name='检查离线资源').click()
+        expect(self.page.locator('#pwaState')).to_contain_text('已缓存')
+        self.context.set_offline(False)
+
+    def test_target_words_and_teaching_symbol(self):
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#targetSearch').fill('高铁')
+        self.page.locator('#targetResults button').filter(has_text='高铁').click()
+        expect(self.page.locator('#targetList')).to_contain_text('高铁')
+        self.page.locator('#photoSearch').fill('自行车')
+        self.page.locator('#photoWord').select_option('bike')
+        expect(self.page.locator('#photoPreview')).to_contain_text('CC BY-SA 4.0')
+        self.page.locator('#photoPreview img[src="assets/symbols/bike.svg"]').wait_for()
+        self.page.get_by_role('button', name='现实应用', exact=True).click()
+        self.assertEqual(self.page.evaluate('qNow().word'), 'highspeed')
+        self.page.get_by_role('button', name='独立回答').click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+
 if __name__ == '__main__': unittest.main(verbosity=2)
+
 
 
 
