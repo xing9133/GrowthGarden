@@ -354,7 +354,30 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.get_by_role('button', name='独立回答').click()
         self.assertEqual(self.records()[-1]['status'], 'independent')
 
+    def test_recorded_animal_audio(self):
+        if os.getenv('TEST_FILE_MODE') == '1':
+            self.skipTest('Recorded audio pack requires an HTTP origin')
+        self.page.locator('.module').filter(has_text='动动脑筋').click()
+        self.page.locator('#cogSkill').select_option('真实动物声音')
+        self.page.get_by_role('button', name='开始游戏').click()
+        expect(self.page.locator('.opt')).to_have_count(2)
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        self.assertEqual(self.page.evaluate('db.records.length'), 0)
+        self.page.get_by_role('button', name='播放真实声音').click()
+        self.page.wait_for_function('session.state.audioPlayed', timeout=10000)
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        self.assertEqual(self.records()[-1]['skill'], '真实动物声音')
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+
+    def test_original_story_art(self):
+        self.page.evaluate("start([E.find(q=>q.id==='e-retell-apple')],'test')")
+        expect(self.page.locator('.story-strip .story-pic')).to_have_count(3)
+        expect(self.page.locator('.story-strip svg text')).to_have_count(0)
+        self.page.get_by_role('button', name='独立回答').click()
+        self.assertEqual(self.records()[-1]['skill'], '连续图卡复述')
+
 if __name__ == '__main__': unittest.main(verbosity=2)
+
 
 
 
