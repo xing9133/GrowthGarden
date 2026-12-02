@@ -8,7 +8,7 @@ function setup(){
  const els=new Map(),store=new Map();
  const document={getElementById(id){if(!els.has(id))els.set(id,{value:id==='photoWord'?'fire':'',checked:false,innerHTML:'',textContent:''});return els.get(id)},querySelectorAll(){return []}};
  const window={scrollTo(){}};
- const localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};
+ const localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
  const app=new Function('document','window','localStorage','confirm','alert',source+
  '\nreturn {W,C,I,I_LIVE,E,G,L,byId,validateComicPack,commitComicPack,comicCount,storyFrameHTML,storyMedia,openStoryBook,storyBookStep,selectStoryBook,bookPractice,clearComics,RECORDED_SOUND_IDS,validRecordedSound,storyArt,DRAWN_STORIES,targetWords,targetToggle,targetPool,startTargets,symbolPreview,pwaSupported,EXEC_BANK,REQUESTS,requestSpeak,routineItems,routineDay,routineStatus,saveRoutine,saveObservation,observations,readAudioFocus,audioReady,execPrompt,RETRIEVAL_CUES,retrievalPool,retrievalCue,readPassage,STORY_BANK,STORY_FRAMES,expressionPool,COURSE,coursePool,startCourse,LIVE_CONCEPTS,liveWordQuestions,instrPool,packRows,approvePack,photoCreditHTML,setPack:x=>pendingPack=x,visualReady,vocabQuestions,comprehensionPool,cognitionPool,lifePool,distinctVisual,db,start,qNow,choose,mark,reviewItems,photoSave,nav,daily,memoryReady,pick,session:()=>session};')(document,window,localStorage,()=>true,()=>{});
  return {app,els,store};
