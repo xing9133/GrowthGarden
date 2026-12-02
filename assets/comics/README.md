@@ -17,3 +17,6 @@ AI辅助生成的虚构角色与场景，不基于任何儿童照片或个人资
 
 ## V2.9
 New AI-assisted original comic panels: brush, rain, school, delivery. Generated in a four-story contact sheet, individually cropped inside borders and compressed to JPEG (maximum 400 pixels). No text overlay, real child likeness or third-party character requested. Each story has three images, integrated into existing story ordering, retelling and picture book. Remaining four stories use prior illustrative fallback.
+
+## V2.9.1
+12 new AI-assisted fictional story panels: ball, help, library, coat. Individually cropped and JPEG compressed to at most 512 px on the long side. All twelve existing story sets now have built-in comics. No child photographs or private information used. Visual comprehension in actual family use is not yet validated.

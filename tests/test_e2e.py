@@ -404,7 +404,7 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertEqual(self.records()[-1]['storyMedia'], 'comic')
 
     def test_new_comic_stories_and_report(self):
-        for story in ['brush','rain','school','delivery']:
+        for story in ['brush','rain','school','delivery','ball','help','library','coat']:
             self.page.evaluate("(story)=>openStoryBook(story)", story)
             for i in range(3):
                 self.page.wait_for_function("document.querySelector('.book-page img.comic-pic')?.naturalWidth >= 100")
@@ -413,6 +413,14 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.locator('[data-nav=parent]').click()
         expect(self.page.get_by_role('heading', name='近28天练习观察')).to_be_visible()
         expect(self.page.get_by_text('暂无符合条件的巩固项目。')).to_be_visible()
+
+    def test_guided_parent_plan(self):
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.get_by_role('heading', name='今天的建议安排')).to_be_visible()
+        self.page.get_by_role('button', name='开始建议练习').click()
+        self.assertGreaterEqual(self.page.evaluate('session.qs.length'), 1)
+        self.assertLessEqual(self.page.evaluate('session.qs.length'), 3)
+        self.assertEqual(self.page.evaluate('db.records.length'), 0)
 
 if __name__ == '__main__': unittest.main(verbosity=2)
 
