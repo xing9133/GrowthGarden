@@ -376,7 +376,34 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.get_by_role('button', name='独立回答').click()
         self.assertEqual(self.records()[-1]['skill'], '连续图卡复述')
 
+    def test_comic_pack_import_and_book(self):
+        self.page.locator('[data-nav=parent]').click()
+        pack = self.page.evaluate("""() => {
+            const c = document.createElement('canvas'); c.width=128; c.height=128;
+            const g=c.getContext('2d'); g.fillStyle='#f0b46a'; g.fillRect(0,0,128,128);
+            const data=c.toDataURL('image/jpeg',0.8);
+            return JSON.stringify({format:'growthgarden-comics-v1',frames:Object.fromEntries([1,2,3].map(i=>['sf-apple-'+i,data]))});
+        }""")
+        self.page.locator('input[onchange="importComics(this)"]').set_input_files({"name":"comic.json","mimeType":"application/json","buffer":pack.encode("utf-8")})
+        self.page.wait_for_function("comicCount() === 3")
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        self.page.get_by_role('button', name='打开绘本共读').click()
+        expect(self.page.locator('.book-page .comic-pic')).to_be_visible()
+        self.page.get_by_role('button', name='下一页', exact=True).click()
+        expect(self.page.get_by_text('2 / 3 · 漫画图卡')).to_be_visible()
+        self.page.get_by_role('button', name='显示文字').click()
+        expect(self.page.locator('.book-caption')).to_have_text('小朋友用水洗苹果。')
+        self.assertEqual(self.page.evaluate('db.records.length'), 0)
+        self.page.get_by_role('button', name='玩故事排序').click()
+        expect(self.page.locator('.opt .comic-pic')).to_have_count(3)
+        names = self.page.evaluate('qNow().seq.map(id=>byId[id].name)')
+        for name in names:
+            self.page.get_by_role('button', name=name, exact=True).click()
+        self.assertEqual(self.records()[-1]['storyMedia'], 'comic')
+
 if __name__ == '__main__': unittest.main(verbosity=2)
+
 
 
 
