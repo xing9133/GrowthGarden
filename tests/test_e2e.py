@@ -1,0 +1,129 @@
+import json
+import os
+import threading
+import unittest
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+KEY = 'growthGarden-v1-local'
+
+class GrowthGardenE2E(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.url = f'http://127.0.0.1:{cls.server.server_port}/'
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None, args=['--no-sandbox'])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.server.shutdown(); cls.server.server_close()
+
+    def setUp(self):
+        self.context = self.browser.new_context(accept_downloads=True)
+        self.page = self.context.new_page()
+        self.errors = []
+        self.page.on('pageerror', lambda err: self.errors.append(str(err)))
+        self.page.on('dialog', lambda dialog: dialog.accept())
+        self.page.goto((ROOT / 'index.html').as_uri() if os.getenv('TEST_FILE_MODE') == '1' else self.url)
+
+    def tearDown(self):
+        self.context.close()
+        self.assertEqual(self.errors, [])
+
+    def start(self, module, kind=None, steps=None):
+        self.page.locator('.module').filter(has_text=module).click()
+        if kind: self.page.locator('#kind').select_option(kind)
+        if steps: self.page.locator('#steps').select_option(steps)
+        self.page.locator('#count').select_option('3')
+        self.page.get_by_role('button', name='开始游戏').click()
+
+    def records(self):
+        return self.page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).records")
+
+    def answer(self):
+        return self.page.evaluate('byId[qNow().correct].name')
+
+    def test_home_and_mobile(self):
+        expect(self.page.locator('.module')).to_have_count(4)
+        self.page.set_viewport_size({'width': 390, 'height': 844})
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        self.start('看图认物')
+        expect(self.page.locator('.opt')).to_have_count(3)
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+
+    def test_recognition_and_persistence(self):
+        self.start('看图认物')
+        self.page.get_by_role('button', name=self.answer(), exact=True).click()
+        expect(self.page.get_by_text('太棒了，你自己完成了！', exact=False)).to_be_visible()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('.stat b').first).to_have_text('1')
+
+    def test_wrong_then_correct_and_review(self):
+        self.start('听懂问题')
+        answer = self.answer()
+        wrong = next(b for b in self.page.locator('.opt').all() if b.get_attribute('aria-label') != answer)
+        wrong.click()
+        self.page.get_by_role('button', name=answer, exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'prompted')
+        self.page.locator('[data-nav=review]').click()
+        expect(self.page.get_by_role('heading', name='今天有 1 个可复习内容')).to_be_visible()
+        self.page.get_by_role('button', name='开始短时复习').click()
+        expect(self.page.locator('.question h1')).to_be_visible()
+
+    def test_manual_expression(self):
+        self.start('看图说话')
+        self.page.get_by_role('button', name='提示后回答').click()
+        self.assertEqual(self.records()[-1]['status'], 'prompted')
+        self.page.get_by_role('button', name='下一题').click()
+        self.page.get_by_role('button', name='暂时不会').click()
+        self.assertEqual(self.records()[-1]['status'], 'learning')
+
+    def test_two_step_instruction(self):
+        self.start('指令小游戏', steps='2')
+        names = self.page.evaluate('qNow().seq.map(id=>byId[id].name)')
+        self.page.get_by_role('button', name=names[0], exact=True).click()
+        expect(self.page.get_by_text('已选择 1 / 2', exact=False)).to_be_visible()
+        self.page.get_by_role('button', name=names[1], exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+        self.assertEqual(self.records()[-1]['attempts'], 2)
+
+    def test_daily_break_skip_and_finish(self):
+        self.page.get_by_role('button', name='开始今日小游戏', exact=False).click()
+        self.page.get_by_role('button', name='休息一下').click()
+        expect(self.page.get_by_role('heading', name='休息一下吧！')).to_be_visible()
+        self.page.get_by_role('button', name='我准备好了').click()
+        self.page.get_by_role('button', name='暂时跳过').click()
+        self.assertEqual(self.records()[-1]['status'], 'skipped')
+        self.page.get_by_role('button', name='结束本轮').click()
+        expect(self.page.get_by_role('heading', name='今天又长大了一点！')).to_be_visible()
+
+    def test_export_import_and_settings(self):
+        self.start('看图认物', kind='name')
+        self.page.get_by_role('button', name='独立回答').click()
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#limit').select_option('3')
+        self.page.get_by_role('button', name='保存设置').click()
+        expect(self.page.locator('#saved')).to_have_text('已保存')
+        with self.page.expect_download() as d:
+            self.page.get_by_role('button', name='备份JSON').click()
+        path = d.value.path()
+        data = json.loads(path.read_text())
+        self.assertEqual(len(data['records']), 1)
+        self.assertEqual(data['settings']['limit'], 3)
+        with self.page.expect_download() as d2:
+            self.page.get_by_role('button', name='导出CSV').click()
+        self.assertIn('独立完成', d2.value.path().read_text(encoding='utf-8-sig'))
+        self.page.get_by_role('button', name='清空记录').click()
+        self.assertEqual(self.records(), [])
+        self.page.locator('input[type=file]').set_input_files(str(path))
+        expect(self.page.locator('.stat b').first).to_have_text('1')
+        self.assertEqual(self.records()[0]['status'], 'independent')
+
+if __name__ == '__main__': unittest.main(verbosity=2)
