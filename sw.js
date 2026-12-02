@@ -1,9 +1,9 @@
 /* Public static application shell only; never intercept personal data or external services. */
-const VERSION='2.4.0';
+const VERSION='2.5.0';
 const SCOPE=self.registration.scope;
 const PREFIX='growthgarden-shell:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
-const SHELL=['index.html','manifest.webmanifest','assets/garden-icon.svg','assets/garden-maskable.svg'].map(p=>new URL(p,SCOPE).href);
+const SHELL=['index.html','manifest.webmanifest','assets/garden-icon.svg','assets/garden-maskable.svg','assets/symbols/dog.svg','assets/symbols/bike.svg','assets/symbols/shirt.svg','assets/symbols/phone.svg','assets/symbols/draw.svg','assets/symbols/credits.json'].map(p=>new URL(p,SCOPE).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  try{await cache.addAll(SHELL.map(url=>new Request(url,{cache:'reload'})))}catch(error){await caches.delete(CACHE);throw error}
