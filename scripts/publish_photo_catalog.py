@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import quote, urlparse, urlencode, unquote
 
 from PIL import Image, ImageOps
-from discover_public_photos import QUERIES, LICENSES, API, fetch, search, seed_search, plain
+from discover_public_photos import QUERIES, LICENSES, API, RateLimited, fetch, search, seed_search, plain
 from build_photo_pack import ROOT
 
 DEST = ROOT / "assets/photos/v3"
@@ -128,6 +128,7 @@ def publish(dest, rows, failures):
     write_json(dest / "build-report.json", {"count":len(rows),
         "full_count":sum(r["original"] is not None for r in rows),
         "legacy_preview_count":sum(r["original"] is None for r in rows),
+        "words":len(groups), "word_counts":{word:len(items) for word,items in sorted(groups.items())},
         "failures":failures,"review":"pending_visual"})
 
 def canonical_source(source):
@@ -169,7 +170,7 @@ def backfill_originals(dest, rows, failures):
             failures.append({"word":r["word"],"file":r["file"],"stage":"backfill","error":str(exc)})
         time.sleep(.5)
 
-def collect(dest, legacy, target, per_word, online, backfill=False):
+def collect(dest, legacy, target, per_word, online, backfill=False, max_new=120, budget_seconds=900):
     rows = read_catalog(dest)
     existing = {(r["word"],canonical_source(r["source"])):r for r in rows}
     seen = set(existing)
@@ -197,8 +198,13 @@ def collect(dest, legacy, target, per_word, online, backfill=False):
         publish(dest,rows,failures)
     if not online:
         return rows
-    for word,q in QUERIES.items():
-        if len(rows) >= target:
+    deadline = time.monotonic() + budget_seconds
+    start_count = len(rows)
+    limit = min(target, start_count + max_new)
+    # Give uncovered words a chance before increasing variants of existing words.
+    ordered = sorted(QUERIES.items(), key=lambda item: sum(r["word"]==item[0] for r in rows))
+    for word,q in ordered:
+        if len(rows) >= limit or time.monotonic() >= deadline:
             break
         count = sum(r["word"] == word for r in rows)
         if count >= per_word:
@@ -206,7 +212,7 @@ def collect(dest, legacy, target, per_word, online, backfill=False):
         try:
             candidates = seed_search(word) + search(q)
             for p in candidates:
-                if count >= per_word or len(rows) >= target:
+                if count >= per_word or len(rows) >= limit or time.monotonic() >= deadline:
                     break
                 name = p["title"].removeprefix("File:")
                 source = "https://commons.wikimedia.org/wiki/File:" + quote(name.replace(" ","_"))
@@ -218,12 +224,17 @@ def collect(dest, legacy, target, per_word, online, backfill=False):
                 lic = meta.get("LicenseShortName",{}).get("value")
                 author = plain(meta.get("Artist",{}).get("value",""))
                 url = info.get("url","")
+                if info.get("size",0)>20_000_000:
+                    url=info.get("thumburl","")
                 if (lic not in LICENSES or not author or len(author)>300 or len(name)>500
                     or not url.startswith("https://") or urlparse(url).hostname!="upload.wikimedia.org"
-                    or info.get("mime") not in ("image/jpeg","image/png","image/webp")):
+                    or info.get("mime") != "image/jpeg" or not name.lower().endswith((".jpg",".jpeg"))):
                     continue
                 try:
                     raw = fetch(url)
+                    with Image.open(io.BytesIO(raw)) as im:
+                        if min(im.size)<180 or max(im.size)<=320:
+                            continue
                     item = make_row(dest,{"word":word,"file":name,"author":author,
                         "license":lic,"license_url":LICENSES[lic],"source":source},raw,raw)
                     if item["thumbnail"]["sha256"] in hashes:
@@ -231,12 +242,18 @@ def collect(dest, legacy, target, per_word, online, backfill=False):
                     rows.append(item); seen.add(key); sources.add(key[1]); hashes.add(item["thumbnail"]["sha256"])
                     count += 1
                     print("OK",word,name,flush=True)
+                except RateLimited:
+                    raise
                 except Exception as exc:
                     failures.append({"word":word,"file":name,"error":str(exc)})
                 time.sleep(.5)
+        except RateLimited as exc:
+            failures.append({"word":word,"stage":"discovery","error":str(exc)})
+            break
         except Exception as exc:
             failures.append({"word":word,"error":str(exc)})
         publish(dest,rows,failures)
+        time.sleep(.5)
     publish(dest,rows,failures)
     return rows
 
@@ -245,13 +262,17 @@ def main():
     p.add_argument("--target",type=int,default=500)
     p.add_argument("--per-word",type=int,default=8)
     p.add_argument("--online",action="store_true")
+    p.add_argument("--max-new",type=int,default=120)
+    p.add_argument("--budget-seconds",type=int,default=900)
     p.add_argument("--backfill",action="store_true",help="Only restore missing high-resolution files for existing rows unless --online also specified")
     p.add_argument("--dest",type=Path,default=DEST)
     p.add_argument("--legacy",type=Path,default=LEGACY)
     a=p.parse_args()
     if not 1<=a.target<=10000 or not 1<=a.per_word<=20:
         p.error("target 1..10000; per-word 1..20")
-    rows=collect(a.dest,a.legacy,a.target,a.per_word,a.online,a.backfill)
+    if not 1<=a.max_new<=300 or not 30<=a.budget_seconds<=3000:
+        p.error("max-new 1..300; budget-seconds 30..3000")
+    rows=collect(a.dest,a.legacy,a.target,a.per_word,a.online,a.backfill,a.max_new,a.budget_seconds)
     print(f"Published {len(rows)} candidates; parent review still required.")
 
 if __name__=="__main__":
