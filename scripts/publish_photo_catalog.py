@@ -18,6 +18,8 @@ from build_photo_pack import ROOT
 DEST = ROOT / "assets/photos/v3"
 LEGACY = ROOT / "assets/photos/approved-candidates.json"
 FORMAT = "growthgarden-photo-catalog-v3"
+# Current release scope: freeze acquisition at 500 candidates until explicitly revised.
+RELEASE_TARGET = 500
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -200,7 +202,7 @@ def collect(dest, legacy, target, per_word, online, backfill=False, max_new=120,
         return rows
     deadline = time.monotonic() + budget_seconds
     start_count = len(rows)
-    limit = min(target, start_count + max_new)
+    limit = min(target, RELEASE_TARGET, start_count + max_new)
     # Give uncovered words a chance before increasing variants of existing words.
     ordered = sorted(QUERIES.items(), key=lambda item: sum(r["word"]==item[0] for r in rows))
     for word,q in ordered:
