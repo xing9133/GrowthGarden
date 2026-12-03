@@ -1,0 +1,1013 @@
+{
+  "format": "growthgarden-child-voice-prompts-v1",
+  "prompts": [
+    {
+      "text": "你好呀！我们一起找一找苹果，好吗？",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了！你自己完成了，真不错！",
+      "style": "cheerful"
+    },
+    {
+      "text": "太棒了，你自己完成了！",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！",
+      "style": "cheerful"
+    },
+    {
+      "text": "没关系，今天先到这里也可以。",
+      "style": "gentle"
+    },
+    {
+      "text": "我们认识过了，下次再试试。",
+      "style": "gentle"
+    },
+    {
+      "text": "这是什么？",
+      "style": "friendly"
+    },
+    {
+      "text": "请找一找苹果。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 苹果。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 苹果。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找香蕉。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 香蕉。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 香蕉。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找书。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 书。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 书。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找碗。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 碗。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 碗。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找小猫。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 小猫。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 小猫。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找椅子。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 椅子。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 椅子。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找小狗。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 小狗。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 小狗。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找勺子。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 勺子。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 勺子。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找球。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 球。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 球。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找门。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 门。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 门。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找花。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 花。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 花。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找橘子。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 橘子。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 橘子。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找盘子。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 盘子。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 盘子。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找牙刷。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 牙刷。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 牙刷。",
+      "style": "cheerful"
+    },
+    {
+      "text": "请找一找雨伞。",
+      "style": "friendly"
+    },
+    {
+      "text": "太棒了，你自己完成了！ 雨伞。",
+      "style": "cheerful"
+    },
+    {
+      "text": "我们一起完成了，真不错！ 雨伞。",
+      "style": "cheerful"
+    },
+    {
+      "text": "小朋友拿起苹果。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友用水洗苹果。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友吃苹果。",
+      "style": "gentle"
+    },
+    {
+      "text": "先拿起苹果，再洗苹果，最后吃苹果。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿起牙刷。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友刷牙。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友漱口。",
+      "style": "gentle"
+    },
+    {
+      "text": "先拿牙刷，再刷牙，最后漱口。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿出积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友搭了一座积木塔。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友把积木收回盒子。",
+      "style": "gentle"
+    },
+    {
+      "text": "先拿出积木，再搭积木，玩完后收好。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友看到窗外下雨。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿出雨伞。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友和家长撑伞出门。",
+      "style": "gentle"
+    },
+    {
+      "text": "外面下雨了，小朋友拿了伞，然后打伞出门。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友在家整理书包。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友背书包出门。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友来到幼儿园。",
+      "style": "gentle"
+    },
+    {
+      "text": "先在家整理书包，再背上书包出门，最后到幼儿园。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长和孩子把种子放进花盆。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们给花盆浇水。",
+      "style": "gentle"
+    },
+    {
+      "text": "过了一段时间，植物长出花朵。",
+      "style": "gentle"
+    },
+    {
+      "text": "先种下种子，再照料它，过一段时间植物长大开花。",
+      "style": "gentle"
+    },
+    {
+      "text": "快递员把包裹送到家门口。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长收下包裹。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长和孩子一起打开包裹。",
+      "style": "gentle"
+    },
+    {
+      "text": "快递员送来包裹，家长收下，再和孩子一起打开。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿出纸和画笔。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友在纸上画花。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友把画拿给家长看。",
+      "style": "gentle"
+    },
+    {
+      "text": "先拿纸和画笔，再画一朵花，最后给家长看。",
+      "style": "gentle"
+    },
+    {
+      "text": "一个小朋友拿着软球。",
+      "style": "gentle"
+    },
+    {
+      "text": "他把球滚给朋友。",
+      "style": "gentle"
+    },
+    {
+      "text": "朋友把球滚回来。",
+      "style": "gentle"
+    },
+    {
+      "text": "一个小朋友先滚球给朋友，朋友再把球滚回来。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友尝试拼图。",
+      "style": "gentle"
+    },
+    {
+      "text": "一块拼图放不进去，小朋友向家长求助。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们一起完成拼图。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友先自己拼图，遇到困难时请家长帮助，最后一起完成。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友和家长来到图书馆。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们选了一本书。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们把书带回家阅读。",
+      "style": "gentle"
+    },
+    {
+      "text": "先去图书馆，再选择一本书，借回家一起读。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友发现外面天气冷。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友穿上外套。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友和家长出门。",
+      "style": "gentle"
+    },
+    {
+      "text": "天气冷了，小朋友穿上外套，再和家长出门。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师正在给小朋友讲绘本。",
+      "style": "gentle"
+    },
+    {
+      "text": "小男孩没听清，举手向老师求助。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师走近小男孩，再讲给他听。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师在讲绘本，小男孩没听清，便举手请求老师再讲一遍。老师走过来帮助他。",
+      "style": "gentle"
+    },
+    {
+      "text": "小女孩玩积木时觉得口渴。",
+      "style": "gentle"
+    },
+    {
+      "text": "她向老师表达自己想喝水。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师递给她水杯，她喝了水。",
+      "style": "gentle"
+    },
+    {
+      "text": "小女孩玩积木时觉得口渴，她向老师要水，老师递来水杯，她喝了水。",
+      "style": "gentle"
+    },
+    {
+      "text": "两个小朋友一起玩积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们一起把积木放回篮子。",
+      "style": "gentle"
+    },
+    {
+      "text": "积木收好了，他们很开心。",
+      "style": "gentle"
+    },
+    {
+      "text": "两个小朋友一起玩积木，玩完后一起把积木收进篮子，看到收好的玩具很开心。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友不小心碰倒了彩笔筒。",
+      "style": "gentle"
+    },
+    {
+      "text": "朋友和他一起捡起掉落的彩笔。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们把彩笔放回笔筒。",
+      "style": "gentle"
+    },
+    {
+      "text": "彩笔筒不小心倒了，彩笔散在地上。朋友来帮忙，两个人一起把彩笔捡起来，放回笔筒。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友和家长来到幼儿园门口。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师微笑着向小朋友挥手。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友也挥挥手，和老师一起进教室。",
+      "style": "gentle"
+    },
+    {
+      "text": "早上到了幼儿园，老师挥手打招呼，小朋友也挥手回应。",
+      "style": "gentle"
+    },
+    {
+      "text": "一个小朋友正在玩小汽车。",
+      "style": "gentle"
+    },
+    {
+      "text": "另一个小朋友也想玩，问能不能轮流。",
+      "style": "gentle"
+    },
+    {
+      "text": "两个小朋友商量好，轮流玩小汽车。",
+      "style": "gentle"
+    },
+    {
+      "text": "一个小朋友正在玩车，朋友也想玩，他们商量好轮流玩。",
+      "style": "gentle"
+    },
+    {
+      "text": "活动室里大家正在敲小鼓。",
+      "style": "gentle"
+    },
+    {
+      "text": "一个小朋友觉得太吵，向老师示意想休息。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师陪他来到安静的阅读角。",
+      "style": "gentle"
+    },
+    {
+      "text": "活动室里声音很大，小朋友觉得不舒服，告诉老师，老师陪他去安静的地方。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友不小心碰倒了桌上的水杯。",
+      "style": "gentle"
+    },
+    {
+      "text": "他告诉家长，并和家长一起拿来毛巾。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们一起擦干桌面。",
+      "style": "gentle"
+    },
+    {
+      "text": "水杯不小心倒了，小朋友请家长帮忙，一起把水擦干。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友用肥皂和水洗手。",
+      "style": "gentle"
+    },
+    {
+      "text": "他坐在餐桌旁吃饭。",
+      "style": "gentle"
+    },
+    {
+      "text": "吃完饭，他开心地坐在桌旁。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友用肥皂和水洗手。他坐在餐桌旁吃饭。吃完饭，他开心地坐在桌旁。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友坐在地毯上准备穿袜子。",
+      "style": "gentle"
+    },
+    {
+      "text": "他用双手把袜子套到脚上。",
+      "style": "gentle"
+    },
+    {
+      "text": "他穿好两只袜子，开心地笑了。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友坐在地毯上准备穿袜子。他用双手把袜子套到脚上。他穿好两只袜子，开心地笑了。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友和家长一起准备食材。",
+      "style": "gentle"
+    },
+    {
+      "text": "他把食物装进午餐盒。",
+      "style": "gentle"
+    },
+    {
+      "text": "他盖好午餐盒，给家长看。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友和家长一起准备食材。他把食物装进午餐盒。他盖好午餐盒，给家长看。",
+      "style": "gentle"
+    },
+    {
+      "text": "晚上，小朋友换上睡衣刷牙。",
+      "style": "gentle"
+    },
+    {
+      "text": "他和家长坐在床边读绘本。",
+      "style": "gentle"
+    },
+    {
+      "text": "他抱着小熊躺在床上睡觉。",
+      "style": "gentle"
+    },
+    {
+      "text": "晚上，小朋友换上睡衣刷牙。他和家长坐在床边读绘本。他抱着小熊躺在床上睡觉。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿着一根香蕉。",
+      "style": "gentle"
+    },
+    {
+      "text": "他把香蕉皮剥开。",
+      "style": "gentle"
+    },
+    {
+      "text": "他开心地吃香蕉。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿着一根香蕉。他把香蕉皮剥开。他开心地吃香蕉。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友坐在地上，准备穿鞋。",
+      "style": "gentle"
+    },
+    {
+      "text": "他把脚伸进鞋子，用手整理鞋子。",
+      "style": "gentle"
+    },
+    {
+      "text": "他穿好两只鞋，开心地笑了。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友坐在地上，准备穿鞋。他把脚伸进鞋子，用手整理鞋子。他穿好两只鞋，开心地笑了。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友背着书包来到教室。",
+      "style": "gentle"
+    },
+    {
+      "text": "他看见一张空椅子，伸手指给大家看。",
+      "style": "gentle"
+    },
+    {
+      "text": "他坐到椅子上，准备参加活动。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友背着书包来到教室。他看见一张空椅子，伸手指给大家看。他坐到椅子上，准备参加活动。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师给大家展示画着太阳和树的画。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友用彩笔在纸上画画。",
+      "style": "gentle"
+    },
+    {
+      "text": "他举起画好的太阳和树给大家看。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师给大家展示画着太阳和树的画。小朋友用彩笔在纸上画画。他举起画好的太阳和树给大家看。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师展示户外活动的图片。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友戴好帽子，准备出门。",
+      "style": "gentle"
+    },
+    {
+      "text": "他和朋友来到户外玩耍。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师展示户外活动的图片。小朋友戴好帽子，准备出门。他和朋友来到户外玩耍。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友看着墙上的积木、绘本和拼图活动卡。",
+      "style": "gentle"
+    },
+    {
+      "text": "他想了想，准备选择自己喜欢的活动。",
+      "style": "gentle"
+    },
+    {
+      "text": "他选了积木，坐在桌旁搭积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友看着墙上的积木、绘本和拼图活动卡。他想了想，准备选择自己喜欢的活动。他选了积木，坐在桌旁搭积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师弹吉他，带大家唱歌。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友和朋友跟着音乐拍手。",
+      "style": "gentle"
+    },
+    {
+      "text": "大家开心地一起唱歌。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师弹吉他，带大家唱歌。小朋友和朋友跟着音乐拍手。大家开心地一起唱歌。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友站在教室里，找不到自己的书包。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师帮他找到黄色书包，拿给他看。",
+      "style": "gentle"
+    },
+    {
+      "text": "他接过书包，开心地抱着它。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友站在教室里，找不到自己的书包。老师帮他找到黄色书包，拿给他看。他接过书包，开心地抱着它。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿着画好的太阳、房子和树，给老师看。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师微笑着鼓励他。",
+      "style": "gentle"
+    },
+    {
+      "text": "他举起自己的画，给其他小朋友看。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿着画好的太阳、房子和树，给老师看。老师微笑着鼓励他。他举起自己的画，给其他小朋友看。",
+      "style": "gentle"
+    },
+    {
+      "text": "两个小朋友一起准备彩色积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们合作把积木搭成一座小桥。",
+      "style": "gentle"
+    },
+    {
+      "text": "小桥搭好了，两个人开心地庆祝。",
+      "style": "gentle"
+    },
+    {
+      "text": "两个小朋友一起准备彩色积木。他们合作把积木搭成一座小桥。小桥搭好了，两个人开心地庆祝。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友看见伙伴正在搭积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "他向伙伴表示自己也想一起玩。",
+      "style": "gentle"
+    },
+    {
+      "text": "伙伴和他一起搭积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友看见伙伴正在搭积木。他向伙伴表示自己也想一起玩。伙伴和他一起搭积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "小女孩找不到自己的玩偶，小朋友询问她。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们一起在玩具盒里寻找。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们找到了兔子玩偶。",
+      "style": "gentle"
+    },
+    {
+      "text": "小女孩找不到自己的玩偶，小朋友询问她。他们一起在玩具盒里寻找。他们找到了兔子玩偶。",
+      "style": "gentle"
+    },
+    {
+      "text": "两个小朋友对玩什么有不同想法。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们一起商量去户外玩球。",
+      "style": "gentle"
+    },
+    {
+      "text": "他们在操场一起踢球。",
+      "style": "gentle"
+    },
+    {
+      "text": "两个小朋友对玩什么有不同想法。他们一起商量去户外玩球。他们在操场一起踢球。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿着借来的红色玩具车。",
+      "style": "gentle"
+    },
+    {
+      "text": "他把玩具车递还给朋友。",
+      "style": "gentle"
+    },
+    {
+      "text": "朋友接过玩具车，两个人开心地笑了。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿着借来的红色玩具车。他把玩具车递还给朋友。朋友接过玩具车，两个人开心地笑了。",
+      "style": "gentle"
+    },
+    {
+      "text": "一个小朋友正在哭，朋友注意到了。",
+      "style": "gentle"
+    },
+    {
+      "text": "朋友递给他一张纸巾。",
+      "style": "gentle"
+    },
+    {
+      "text": "两个人坐在一起，朋友陪伴着他。",
+      "style": "gentle"
+    },
+    {
+      "text": "一个小朋友正在哭，朋友注意到了。朋友递给他一张纸巾。两个人坐在一起，朋友陪伴着他。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友揉揉眼睛，觉得有点累。",
+      "style": "gentle"
+    },
+    {
+      "text": "他向大人表达自己想休息。",
+      "style": "gentle"
+    },
+    {
+      "text": "他躺在枕头上安静休息。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友揉揉眼睛，觉得有点累。他向大人表达自己想休息。他躺在枕头上安静休息。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友在教室里想上厕所。",
+      "style": "gentle"
+    },
+    {
+      "text": "他告诉老师自己想去卫生间。",
+      "style": "gentle"
+    },
+    {
+      "text": "他来到卫生间门口。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友在教室里想上厕所。他告诉老师自己想去卫生间。他来到卫生间门口。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长递来西兰花，小朋友不想吃。",
+      "style": "gentle"
+    },
+    {
+      "text": "他用手势告诉家长暂时不想要。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长尊重他的表达，给他选择其他食物。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长递来西兰花，小朋友不想吃。他用手势告诉家长暂时不想要。家长尊重他的表达，给他选择其他食物。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友想念家人，有些难过。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师坐在他身边，听他说话。",
+      "style": "gentle"
+    },
+    {
+      "text": "他看着家人的照片，心情好了一些。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友想念家人，有些难过。老师坐在他身边，听他说话。他看着家人的照片，心情好了一些。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拼图时遇到困难，有些着急。",
+      "style": "gentle"
+    },
+    {
+      "text": "老师来到身边，给他一点帮助。",
+      "style": "gentle"
+    },
+    {
+      "text": "他和老师一起继续拼图。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拼图时遇到困难，有些着急。老师来到身边，给他一点帮助。他和老师一起继续拼图。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友有一件开心的事，露出笑容。",
+      "style": "gentle"
+    },
+    {
+      "text": "他把开心的事告诉家长。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长认真听，两个人一起开心地笑。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友有一件开心的事，露出笑容。他把开心的事告诉家长。家长认真听，两个人一起开心地笑。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友来到一个陌生的博物馆。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长陪他观察恐龙骨架。",
+      "style": "gentle"
+    },
+    {
+      "text": "他慢慢熟悉环境，开心地看恐龙。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友来到一个陌生的博物馆。家长陪他观察恐龙骨架。他慢慢熟悉环境，开心地看恐龙。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友发现手中的彩笔断了。",
+      "style": "gentle"
+    },
+    {
+      "text": "他告诉家长，家长拿来其他彩笔。",
+      "style": "gentle"
+    },
+    {
+      "text": "他选了一支彩笔继续画画。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友发现手中的彩笔断了。他告诉家长，家长拿来其他彩笔。他选了一支彩笔继续画画。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿着玩具车，看到不同的玩具盒。",
+      "style": "gentle"
+    },
+    {
+      "text": "他仔细看看盒子上的图案。",
+      "style": "gentle"
+    },
+    {
+      "text": "他把玩具车放进有汽车图案的盒子。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拿着玩具车，看到不同的玩具盒。他仔细看看盒子上的图案。他把玩具车放进有汽车图案的盒子。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友看见窗外下雨，不能出去玩。",
+      "style": "gentle"
+    },
+    {
+      "text": "家长和他商量在家搭积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "他和朋友开心地搭起积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友看见窗外下雨，不能出去玩。家长和他商量在家搭积木。他和朋友开心地搭起积木。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拼图时发现少了一块。",
+      "style": "gentle"
+    },
+    {
+      "text": "他在玩具盒里寻找缺少的拼图。",
+      "style": "gentle"
+    },
+    {
+      "text": "他找到那块拼图，高兴地拿起来。",
+      "style": "gentle"
+    },
+    {
+      "text": "小朋友拼图时发现少了一块。他在玩具盒里寻找缺少的拼图。他找到那块拼图，高兴地拿起来。",
+      "style": "gentle"
+    }
+  ]
+}
