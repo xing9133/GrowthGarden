@@ -781,6 +781,40 @@ class GrowthGardenE2E(unittest.TestCase):
         expect(library).to_contain_text('已保存 1 / 300')
         self.assertEqual(self.page.evaluate('db.records.length'),0)
 
+
+    def test_v32_personalized_plan_rest_ai_reuse_and_report(self):
+        self.page.locator('[data-nav=parent]').click()
+        panel=self.page.locator('#p32Panel')
+        expect(panel).to_be_visible()
+        self.page.locator('#p32Energy').select_option('rest')
+        panel.get_by_role('button',name='生成今日个性化计划').click()
+        expect(self.page.locator('#p32Plan')).to_contain_text('今天先休息')
+        expect(panel.get_by_role('button',name='开始本地推荐练习')).to_have_count(0)
+        self.page.evaluate("""() => aiLibraryAdd({title:'找杯子',prompt:'请找一个杯子',answer:'指向杯子',hint:'看看桌上',activity:'用杯子示范',domain:'language',level:'easy'})""")
+        self.page.locator('#p32Focus').select_option('understand')
+        self.page.locator('#p32Energy').select_option('short')
+        panel.get_by_role('button',name='生成今日个性化计划').click()
+        expect(self.page.locator('#p32Plan')).to_contain_text('已审核AI题库')
+        panel.get_by_role('button',name='开始推荐AI陪伴练习').click()
+        expect(self.page.locator('#aiPractice')).to_contain_text('请找一个杯子')
+        self.page.locator('#aiPractice').get_by_role('button',name='记录参与并下一项').click()
+        self.assertEqual(self.page.evaluate('p32AIHistory().length'),1)
+        self.assertEqual(self.page.evaluate('db.records.length'),0)
+        expect(self.page.locator('#p32Report')).to_contain_text('AI陪伴参与记录 1 条')
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('#p32Report')).to_contain_text('AI陪伴参与记录 1 条')
+        self.page.locator('#p32Focus').select_option('understand')
+        self.page.locator('#p32Energy').select_option('short')
+        panel.get_by_role('button',name='生成今日个性化计划').click()
+        expect(panel.get_by_role('button',name='开始推荐AI陪伴练习')).to_have_count(0)
+        expect(panel.get_by_role('button',name='开始本地推荐练习')).to_be_visible()
+        with self.page.expect_download() as download:
+            self.page.locator('#p32Report').get_by_role('button',name='导出28天趋势报告').click()
+        report=json.loads(download.value.path().read_text())
+        self.assertEqual(report['ai']['total'],1)
+        self.assertEqual(report['month']['total'],0)
+
 if __name__ == '__main__': unittest.main(verbosity=2)
 
 
