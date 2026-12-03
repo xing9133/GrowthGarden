@@ -1,0 +1,41 @@
+name: Expand real recording candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acquire_esc10.py'
+      - '.github/workflows/esc10-pack.yml'
+permissions:
+  contents: write
+concurrency:
+  group: esc10-pack
+  cancel-in-progress: false
+jobs:
+  recordings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/acquire_esc10.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-environment-candidates
+          path: dist/environment-candidates.json
+          if-no-files-found: error
+      - name: Validate and publish candidates
+        run: |
+          pip install Pillow==11.3.0
+          cp dist/environment-candidates.json assets/audio/environment-candidates.json
+          python scripts/audit_media.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/audio/environment-candidates.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Expand real environmental recording candidates"
+          git pull --rebase origin main
+          git push origin HEAD:main
