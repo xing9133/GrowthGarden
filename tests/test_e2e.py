@@ -423,7 +423,7 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertEqual(self.page.evaluate('db.records.length'), 0)
 
     def test_expanded_story_library(self):
-        self.page.evaluate("openStoryBook('fruitpeel')")
+        self.page.evaluate("openStoryBook('showwork')")
         expect(self.page.get_by_text('漫画尚不完整，当前仅提供家长陪伴共读。')).to_be_visible()
         self.page.locator('.book-library summary').click()
         self.page.locator('#bookCategory').select_option('幼儿园与课堂')
@@ -441,17 +441,17 @@ class GrowthGardenE2E(unittest.TestCase):
             for (let i=1; i<=3; i++) {
                 ctx.fillStyle = ['#e5a064','#7ab689','#729cca'][i-1];
                 ctx.fillRect(0,0,160,160);
-                frames['sf-fruitpeel-'+i] = canvas.toDataURL('image/jpeg',.8);
+                frames['sf-showwork-'+i] = canvas.toDataURL('image/jpeg',.8);
             }
             return JSON.stringify({format:'growthgarden-comics-v1',frames});
         }""")
         self.page.locator('[data-nav=parent]').click()
         self.page.locator('input[onchange="importComics(this)"]').set_input_files({"name":"comic.json","mimeType":"application/json","buffer":pack.encode("utf-8")})
-        self.page.wait_for_function("storyComplete('fruitpeel')")
-        self.page.evaluate("openStoryBook('fruitpeel')")
+        self.page.wait_for_function("storyComplete('showwork')")
+        self.page.evaluate("openStoryBook('showwork')")
         expect(self.page.locator('.book-page img.comic-pic')).to_be_visible()
         self.page.get_by_role('button', name='玩故事排序').click()
-        self.assertEqual(self.page.evaluate('qNow().id'), 'e-seq-fruitpeel')
+        self.assertEqual(self.page.evaluate('qNow().id'), 'e-seq-showwork')
         names = self.page.evaluate('qNow().seq.map(id=>byId[id].name)')
         for name in names:
             self.page.get_by_role('button', name=name, exact=True).click()

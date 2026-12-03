@@ -29,3 +29,6 @@ Twelve AI-assisted original panels for greet, turntoy, quietplace, spillwater. W
 
 ## V2.9.6
 Twelve original AI-assisted panels: handwash, socks, lunch, bedtime. Captions revised to reflect visible actions. Fictional characters only.
+
+## V2.9.7
+24 AI-assisted original panels: fruitpeel, shoes, seat, artclass, lineup, choiceclass, songclass, lostbag. Cropped from storyboard and matched to visible actions.
