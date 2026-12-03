@@ -18,6 +18,10 @@ on:
         description: 'Maximum newly acquired candidates in this run'
         type: number
         default: 120
+      batches:
+        description: 'Sequential acquisition batches per run'
+        type: number
+        default: 4
       per_word:
         description: 'Maximum candidates per word'
         type: number
@@ -36,7 +40,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,34 +51,51 @@ jobs:
           python-version: '3.12'
       - run: pip install Pillow==11.3.0
       - run: python -m unittest discover -s tests -p test_photo_catalog.py -v
-      - name: Build binary catalog
+      - name: Acquire and publish each batch
         env:
           ONLINE: ${{ inputs.online || (github.event_name == 'push' && contains(github.event.head_commit.message, '[photo-batch]')) }}
           BACKFILL: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill }}
           TARGET: ${{ inputs.target }}
           PER_WORD: ${{ inputs.per_word }}
           MAX_NEW: ${{ inputs.max_new }}
+          BATCHES: ${{ inputs.batches }}
         run: |
-          args=(--target "${TARGET:-500}" --per-word "${PER_WORD:-4}" --max-new "${MAX_NEW:-120}" --budget-seconds 900)
-          if [ "$ONLINE" = "true" ]; then args+=(--online); fi
-          if [ "$BACKFILL" = "true" ]; then args+=(--backfill); fi
-          python scripts/publish_photo_catalog.py "${args[@]}"
+          set -euo pipefail
+          target="${TARGET:-500}"
+          batches="${BATCHES:-4}"
+          if [ "$ONLINE" != "true" ]; then batches=1; fi
+          if ! [[ "$batches" =~ ^[1-8]$ ]]; then echo "Invalid batch count"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          count() { python -c 'import json; from pathlib import Path; p=Path("assets/photos/v3/catalog.json"); print(json.loads(p.read_text())["count"] if p.exists() else 0)'; }
+          for ((batch=1; batch<=batches; batch++)); do
+            before="$(count)"
+            if [ "$ONLINE" = "true" ] && [ "$before" -ge "$target" ]; then break; fi
+            args=(--target "$target" --per-word "${PER_WORD:-4}" --max-new "${MAX_NEW:-120}" --budget-seconds 900)
+            if [ "$ONLINE" = "true" ]; then args+=(--online); fi
+            if [ "$BACKFILL" = "true" ] && [ "$batch" = 1 ]; then args+=(--backfill); fi
+            python scripts/publish_photo_catalog.py "${args[@]}"
+            after="$(count)"
+            git add assets/photos/v3/
+            if ! git diff --cached --quiet; then
+              git commit -m "Publish public photo batch $batch: $after candidates pending visual review"
+              published=false
+              for attempt in 1 2 3 4 5; do
+                git fetch origin main
+                git rebase origin/main || { git rebase --abort; exit 1; }
+                if git push origin HEAD:main; then published=true; break; fi
+                sleep "$((attempt * 3))"
+              done
+              if [ "$published" != "true" ]; then exit 1; fi
+            fi
+            echo "Published batch $batch: $before -> $after"
+            if [ "$ONLINE" != "true" ] || [ "$after" -ge "$target" ] || [ "$after" -le "$before" ]; then break; fi
+            # Respect explicit rate-limit termination; retain all published progress.
+            if python -c 'import json,sys; r=json.load(open("assets/photos/v3/build-report.json")); sys.exit(0 if any(x.get("stage")=="discovery" and ("limit" in x.get("error","").lower() or "maxlag" in x.get("error","").lower() or "retry" in x.get("error","").lower()) for x in r.get("failures",[])) else 1)'; then break; fi
+            if [ "$batch" -lt "$batches" ]; then sleep 15; fi
+          done
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: public-photo-catalog-v3
           path: assets/photos/v3/
-      - name: Publish generated catalog
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/photos/v3/
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish V3 public photo catalog (pending visual review)"
-          for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            git rebase origin/main || { git rebase --abort; exit 1; }
-            if git push origin HEAD:main; then exit 0; fi
-            sleep "$((attempt * 3))"
-          done
-          echo "Publication was not accepted after retries; candidate artifact retained."
-          exit 1
