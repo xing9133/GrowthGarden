@@ -16,8 +16,8 @@ def main():
     existing=[r for r in pack["items"] if not r["id"].startswith("esc10-")]
     credits=get("LICENSE").decode()
     rows=list(csv.DictReader(io.StringIO(get("meta/esc50.csv").decode())))
-    categories={"dog":2,"rooster":3,"rain":2,"sea_waves":3,"crackling_fire":2,"crying_baby":0,"sneezing":0,"clock_tick":3,"helicopter":3,"chainsaw":2}
-    selected=[]; failures=[]; sources=set()
+    categories={"dog":5,"rooster":6,"rain":5,"sea_waves":6,"crackling_fire":4,"clock_tick":5,"helicopter":5,"chainsaw":5}
+    selected=[]; failures=[]; shortages=[]; sources=set()
     for category,limit in categories.items():
         count=0
         for r in rows:
@@ -34,9 +34,11 @@ def main():
                 print("OK",category,r["filename"],flush=True)
             except Exception as e: failures.append({"id":r["filename"],"error":str(e)})
             time.sleep(.2)
-        if count<limit: failures.append({"category":category,"missing":limit-count})
+        if count<limit: shortages.append({"category":category,"missing":limit-count})
     out=ROOT/"dist";out.mkdir(exist_ok=True)
-    (out/"environment-candidates.json").write_text(json.dumps({"format":"growthgarden-environment-v1","items":existing+selected,"failures":failures},ensure_ascii=False))
+    (out/"environment-candidates.json").write_text(json.dumps({"format":"growthgarden-environment-v1","items":existing+selected,"failures":failures,"shortages":shortages},ensure_ascii=False))
     print("New recordings:",len(selected),"total candidates:",len(existing+selected))
-    if failures: raise SystemExit(1)
+    print("Recovered download errors:",json.dumps(failures),flush=True)
+    print("Unfilled quotas:",json.dumps(shortages),flush=True)
+    if shortages: raise SystemExit(1)
 if __name__=="__main__":main()
