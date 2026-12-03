@@ -32,3 +32,6 @@ Twelve original AI-assisted panels: handwash, socks, lunch, bedtime. Captions re
 
 ## V2.9.7
 24 AI-assisted original panels: fruitpeel, shoes, seat, artclass, lineup, choiceclass, songclass, lostbag. Cropped from storyboard and matched to visible actions.
+
+## V2.9.8
+Nine AI-assisted original panels: showwork, buildbridge, comfortfriend. Excluded title columns, numbered panels and speech bubbles.
