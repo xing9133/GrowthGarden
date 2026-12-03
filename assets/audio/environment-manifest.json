@@ -1,0 +1,86 @@
+[
+  {
+    "id": "rain-soft",
+    "creator": "barkenov",
+    "title": "Soft rain.WAV by barkenov",
+    "source": "https://freesound.org/people/barkenov/sounds/640655/",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://github.com/DNAABR/ambient-sounds-library/releases/download/v0.1.0-preview/rain-soft.wav",
+    "sha256": "bfd2eceddd04eeac960c5cdbada2da3b2c880d0382d2165f4fa35796bc173f7d",
+    "bytes": 7488044,
+    "review": "pending_listening"
+  },
+  {
+    "id": "water-stream",
+    "creator": "SamsterBirdies",
+    "title": "Small brook, stream, water sound by SamsterBirdies",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/584269/",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://github.com/DNAABR/ambient-sounds-library/releases/download/v0.3.0-preview/water-stream.wav",
+    "sha256": "63b81431fd0758c2d008a42a14b143a9953c3c0b1e3a7f42d6773fb657419c2d",
+    "bytes": 13785212,
+    "review": "pending_listening"
+  },
+  {
+    "id": "water-river",
+    "creator": "JW_Audio",
+    "title": "WATRFlow_Outdoor, Lake District, Cumbria, River Ellen, Flowing Water, Distant Rumble, Recording 1, Tascam DR-05X Stereo, 48Khs, 24bit_ JW Audio_ by JW_Audio",
+    "source": "https://freesound.org/people/JW_Audio/sounds/810231/",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://github.com/DNAABR/ambient-sounds-library/releases/download/v0.2.0-preview/water-river.wav",
+    "sha256": "9810878a22c3e50c42e79cc3ef331e8cc65f835582e607695e0f3985a6cdc310",
+    "bytes": 17088044,
+    "review": "pending_listening"
+  },
+  {
+    "id": "wind-breeze",
+    "creator": "keweldog",
+    "title": "breeze.wav by keweldog",
+    "source": "https://freesound.org/people/keweldog/sounds/181801/",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://github.com/DNAABR/ambient-sounds-library/releases/download/v0.3.0-preview/wind-breeze.wav",
+    "sha256": "9b6db638e3be9930d2425e7598d8f5d1e4031e3f91a467fe1a6feb9e0492ac53",
+    "bytes": 12256128,
+    "review": "pending_listening"
+  },
+  {
+    "id": "nature-forest-day",
+    "creator": "Sadiquecat",
+    "title": "250418_10h28 Gergueil West ORTF by Sadiquecat",
+    "source": "https://freesound.org/people/Sadiquecat/sounds/799439/",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://github.com/DNAABR/ambient-sounds-library/releases/download/v0.3.0-preview/nature-forest-day.wav",
+    "sha256": "919d755e9a8665c49ea5d2aac479513e49b9562dff35a7c8eb69a4d6d389166f",
+    "bytes": 22848044,
+    "review": "pending_listening"
+  },
+  {
+    "id": "animals-cat",
+    "creator": "Trautwein",
+    "title": "Cat purr.wav by Trautwein",
+    "source": "https://freesound.org/people/Trautwein/sounds/260881/",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://github.com/DNAABR/ambient-sounds-library/releases/download/v0.3.0-preview/animals-cat.wav",
+    "sha256": "f617ac9faf3411a07b442acabf81301cfaef8502987ce4bbac727c347931391a",
+    "bytes": 11347896,
+    "review": "pending_listening"
+  },
+  {
+    "id": "home-air-conditioner",
+    "creator": "TimBahrij",
+    "title": "ambient low hum (aircon) by TimBahrij",
+    "source": "https://freesound.org/people/TimBahrij/sounds/234918/",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "url": "https://github.com/DNAABR/ambient-sounds-library/releases/download/v0.3.0-preview/home-air-conditioner.wav",
+    "sha256": "dbdf5a668ae6fff670af45f0e0eda20f55c2b98c95fba5e894fc74743a5f3f2d",
+    "bytes": 11014700,
+    "review": "pending_listening"
+  }
+]
