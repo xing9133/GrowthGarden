@@ -118,3 +118,12 @@ python -m unittest discover -s tests -v
 
 ## V3.0.2
 Seven real environmental recording candidates now bundled; parent approval and revocation stored locally; picture recognition uses only approved clips with clear available visual options. No score before completed playback. 45 logic checks passed in test double.
+
+
+## V3.0.4 · IndexedDB 素材架构升级（待验收）
+- 浏览器照片库改用 `growthgarden-media-v1` IndexedDB，按词保存照片及授权记录，事务提交；旧照片及授权首次迁移并重新读取成功后清理旧 LocalStorage 键。训练记录、声音和漫画存储不变。
+- 已审核照片容量上限1000张、每词20张；公共候选包及持久待审核队列上限均为1000张，支持分类、24张分页、通过与拒绝；候选不是已审核照片。
+- 支持 v1/v2 照片备份读取、v2 导出；超过200MB的文件拒绝导入。浏览器实际容量由配额及设备决定。内存同步索引暂仍使用压缩 data URL；后续需实测大体积照片的加载与内存。
+- 多标签页写入采用修订号冲突检查；写入失败不更新内存，旧数据库及训练记录保留。建议升级前备份并通过同一 HTTPS 来源访问。
+- 新增 Chromium 旧库迁移、1000张小型合成图片、待审队列及拒绝跨刷新测试；编写测试不等于通过。真实照片大体积压力测试、生产环境回归尚未验收。
+- 本版未扩大公开素材采集脚本的100张/每词3张采集限额；V3.0.5 计划采用分包发布及扩展词汇覆盖，避免单个超大仓库文件与离线缓存失败。
