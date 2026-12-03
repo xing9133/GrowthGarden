@@ -732,6 +732,55 @@ class GrowthGardenE2E(unittest.TestCase):
         expect(practice.get_by_text('追问 2：怎样整理玩具？',exact=True)).to_be_visible()
         self.assertEqual(self.page.evaluate('db.records.length'),0)
 
+
+    def test_ai_diagnostic_config_backup_and_restore(self):
+        self.page.locator('[data-nav=parent]').click()
+        panel=self.page.locator('#aiPanel')
+        self.page.evaluate("""() => {
+            const original=window.fetch.bind(window);
+            window.aiDiagnosticCalls=0;
+            window.fetch=async(url,opts)=>{
+                if(String(url)!=='https://example.test/v1/chat/completions')return original(url,opts);
+                window.aiDiagnosticCalls++;
+                const item={title:'找杯子',prompt:'请找一个杯子',answer:'指向杯子',hint:'看看桌上',activity:'用杯子示范'};
+                return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({items:[item]})}}]}),{status:200});
+            };
+        }""")
+        self.page.locator('#aiProvider').select_option('custom')
+        self.page.locator('#aiUrl').fill('https://example.test/v1/chat/completions')
+        self.page.locator('#aiModel').fill('test-model')
+        self.page.locator('#aiKey').fill('test-key')
+        panel.get_by_role('button',name='保存模型配置（不含密钥）').click()
+        expect(self.page.locator('#aiStatus')).to_contain_text('已保存非密钥配置')
+        self.page.locator('#aiConsent').check()
+        panel.get_by_role('button',name='测试接口',exact=True).click()
+        expect(self.page.locator('#aiStatus')).to_contain_text('接口测试通过')
+        self.assertEqual(self.page.evaluate('window.aiDiagnosticCalls'),1)
+        self.assertEqual(self.page.evaluate('aiDraft.length'),0)
+        self.assertEqual(self.page.evaluate('aiLibraryRead().length'),0)
+        expect(self.page.locator('#aiKey')).to_have_value('')
+        self.page.evaluate("""() => aiLibraryAdd({title:'找杯子',prompt:'请找一个杯子',answer:'指向杯子',hint:'看看桌上',activity:'用杯子示范'})""")
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('#aiModel')).to_have_value('test-model')
+        expect(self.page.locator('#aiKey')).to_have_value('')
+        self.assertFalse(self.page.evaluate("JSON.stringify(localStorage).includes('test-key')"))
+        library=self.page.locator('#aiLibraryPanel')
+        with self.page.expect_download() as download:
+            library.get_by_role('button',name='导出AI题库').click()
+        backup=download.value.path().read_bytes()
+        library.get_by_role('button',name='删除',exact=True).click()
+        expect(library).to_contain_text('暂无已保存题目')
+        library.get_by_label('导入AI题库',exact=True).set_input_files({'name':'library.json','mimeType':'application/json','buffer':backup})
+        review=self.page.locator('#aiImportReview')
+        expect(review).to_contain_text('导入待审核：1项')
+        review.get_by_role('button',name='确认合并备份').click()
+        expect(self.page.locator('#aiLibraryStatus')).to_contain_text('请先审核')
+        review.get_by_role('checkbox').check()
+        review.get_by_role('button',name='确认合并备份').click()
+        expect(library).to_contain_text('已保存 1 / 300')
+        self.assertEqual(self.page.evaluate('db.records.length'),0)
+
 if __name__ == '__main__': unittest.main(verbosity=2)
 
 
