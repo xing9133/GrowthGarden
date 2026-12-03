@@ -40,7 +40,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 140
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,10 +55,10 @@ jobs:
         env:
           ONLINE: ${{ inputs.online || (github.event_name == 'push' && contains(github.event.head_commit.message, '[photo-batch]')) }}
           BACKFILL: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill }}
-          TARGET: ${{ inputs.target }}
+          TARGET: ${{ inputs.target || (contains(github.event.head_commit.message, '[photo-batch-1000]') && '1000') || '500' }}
           PER_WORD: ${{ inputs.per_word }}
           MAX_NEW: ${{ inputs.max_new }}
-          BATCHES: ${{ inputs.batches }}
+          BATCHES: ${{ inputs.batches || (contains(github.event.head_commit.message, '[photo-batch-1000]') && '8') || '4' }}
         run: |
           set -euo pipefail
           target="${TARGET:-500}"
