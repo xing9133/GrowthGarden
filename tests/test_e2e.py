@@ -840,7 +840,7 @@ class GrowthGardenE2E(unittest.TestCase):
     def test_v33_mobile_parent_and_offline_personalization(self):
         self.page.set_viewport_size({'width': 360, 'height': 800})
         self.page.locator('[data-nav=parent]').click()
-        expect(self.page.locator('#releaseHealth')).to_contain_text('V3.3.0')
+        expect(self.page.locator('#releaseHealth')).to_contain_text('V3.3.1')
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         self.page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=60000)
         self.page.evaluate("aiLibraryAdd({title:'找杯子',prompt:'请找一个杯子',answer:'指向杯子',hint:'看桌上',activity:'用杯子练习',domain:'language',level:'easy'})")
