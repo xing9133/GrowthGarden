@@ -1,0 +1,27 @@
+name: Build environmental recording candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/audio/environment-manifest.json'
+      - 'scripts/build_environment_pack.py'
+      - '.github/workflows/environment-pack.yml'
+permissions:
+  contents: read
+jobs:
+  sounds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/build_environment_pack.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: environment-candidates
+          path: dist/environment-candidates.json
+          if-no-files-found: error
