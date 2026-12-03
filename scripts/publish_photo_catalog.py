@@ -9,10 +9,10 @@ import io
 import json
 import time
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, urlencode, unquote
 
 from PIL import Image, ImageOps
-from discover_public_photos import QUERIES, LICENSES, fetch, search, seed_search, plain
+from discover_public_photos import QUERIES, LICENSES, API, fetch, search, seed_search, plain
 from build_photo_pack import ROOT
 
 DEST = ROOT / "assets/photos/v3"
@@ -74,6 +74,7 @@ def make_row(dest, row, raw, original=None):
              original_kind="normalized_full" if original else "legacy_preview_only")
     if "data" in row:
         r["legacy_fingerprint"] = legacy_fingerprint(row["data"])
+        r["legacy_source"] = row["source"]
     return r
 
 def read_catalog(dest):
@@ -129,15 +130,59 @@ def publish(dest, rows, failures):
         "legacy_preview_count":sum(r["original"] is None for r in rows),
         "failures":failures,"review":"pending_visual"})
 
-def collect(dest, legacy, target, per_word, online):
+def canonical_source(source):
+    return unquote(source).replace(" ","_")
+
+def backfill_originals(dest, rows, failures):
+    """Only enrich already published candidates; preserve thumbnail and review identity."""
+    for r in rows:
+        if r["original"] is not None:
+            continue
+        try:
+            name = r["file"].replace(" ","_")
+            params = {"action":"query","format":"json","titles":"File:"+name,
+                      "prop":"imageinfo","iiprop":"url|mime|extmetadata",
+                      "iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl"}
+            result = json.loads(fetch(API+"?"+urlencode(params),2_000_000))
+            pages = list(result.get("query",{}).get("pages",{}).values())
+            if len(pages)!=1 or not pages[0].get("imageinfo"):
+                raise ValueError("original file not found")
+            page = pages[0]
+            info = page["imageinfo"][0]
+            meta = info.get("extmetadata",{})
+            lic = meta.get("LicenseShortName",{}).get("value")
+            author = plain(meta.get("Artist",{}).get("value",""))
+            url = info.get("url","")
+            if canonical_source("https://commons.wikimedia.org/wiki/"+quote(page["title"])) != canonical_source(r["source"]):
+                raise ValueError("source title mismatch")
+            if lic != r["license"] or not author or not url.startswith("https://") or urlparse(url).hostname!="upload.wikimedia.org" or info.get("mime") not in ("image/jpeg","image/png","image/webp"):
+                raise ValueError("source license or image metadata mismatch")
+            original = asset(dest,fetch(url),"full",1920)
+            if max(original["width"],original["height"]) <= 320:
+                raise ValueError("source lacks higher-resolution image")
+            r["original"] = original
+            r["original_kind"] = "normalized_full"
+            r["original_source_author"] = author
+            publish(dest,rows,failures)
+            print("FULL",r["word"],name,flush=True)
+        except Exception as exc:
+            failures.append({"word":r["word"],"file":r["file"],"stage":"backfill","error":str(exc)})
+        time.sleep(.5)
+
+def collect(dest, legacy, target, per_word, online, backfill=False):
     rows = read_catalog(dest)
-    seen = {(r["word"],r["source"].replace(" ","_")) for r in rows}
-    sources = {r["source"].replace(" ","_") for r in rows}
+    existing = {(r["word"],canonical_source(r["source"])):r for r in rows}
+    seen = set(existing)
+    sources = {canonical_source(r["source"]) for r in rows}
     hashes = {r["thumbnail"]["sha256"] for r in rows}
     failures = []
     if legacy.exists():
         for r in json.loads(legacy.read_text(encoding="utf-8"))["photos"]:
-            key = (r["word"],r["source"].replace(" ","_"))
+            key = (r["word"],canonical_source(r["source"]))
+            if key in existing:
+                existing[key]["legacy_fingerprint"] = legacy_fingerprint(r["data"])
+                existing[key]["legacy_source"] = r["source"]
+                continue
             if key in seen or key[1] in sources:
                 continue
             raw = base64.b64decode(r["data"].split(",",1)[1], validate=True)
@@ -147,6 +192,9 @@ def collect(dest, legacy, target, per_word, online):
             rows.append(item); seen.add(key); sources.add(key[1]); hashes.add(item["thumbnail"]["sha256"])
     # Persist migrated catalog before network work; checkpoint after each word.
     publish(dest,rows,failures)
+    if backfill:
+        backfill_originals(dest,rows,failures)
+        publish(dest,rows,failures)
     if not online:
         return rows
     for word,q in QUERIES.items():
@@ -162,8 +210,8 @@ def collect(dest, legacy, target, per_word, online):
                     break
                 name = p["title"].removeprefix("File:")
                 source = "https://commons.wikimedia.org/wiki/File:" + quote(name.replace(" ","_"))
-                key = (word,source)
-                if source in sources or key in seen or not p.get("imageinfo"):
+                key = (word,canonical_source(source))
+                if key[1] in sources or key in seen or not p.get("imageinfo"):
                     continue
                 info = p["imageinfo"][0]
                 meta = info.get("extmetadata",{})
@@ -180,7 +228,7 @@ def collect(dest, legacy, target, per_word, online):
                         "license":lic,"license_url":LICENSES[lic],"source":source},raw,raw)
                     if item["thumbnail"]["sha256"] in hashes:
                         continue
-                    rows.append(item); seen.add(key); sources.add(source); hashes.add(item["thumbnail"]["sha256"])
+                    rows.append(item); seen.add(key); sources.add(key[1]); hashes.add(item["thumbnail"]["sha256"])
                     count += 1
                     print("OK",word,name,flush=True)
                 except Exception as exc:
@@ -197,12 +245,13 @@ def main():
     p.add_argument("--target",type=int,default=500)
     p.add_argument("--per-word",type=int,default=8)
     p.add_argument("--online",action="store_true")
+    p.add_argument("--backfill",action="store_true",help="Only restore missing high-resolution files for existing rows unless --online also specified")
     p.add_argument("--dest",type=Path,default=DEST)
     p.add_argument("--legacy",type=Path,default=LEGACY)
     a=p.parse_args()
     if not 1<=a.target<=10000 or not 1<=a.per_word<=20:
         p.error("target 1..10000; per-word 1..20")
-    rows=collect(a.dest,a.legacy,a.target,a.per_word,a.online)
+    rows=collect(a.dest,a.legacy,a.target,a.per_word,a.online,a.backfill)
     print(f"Published {len(rows)} candidates; parent review still required.")
 
 if __name__=="__main__":
