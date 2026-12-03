@@ -1,0 +1,185 @@
+"""V3.0.5 public photo publisher. No personal material is accessed.
+Offline migration preserves legacy previews without pretending they are originals.
+Network discovery is opt-in; every candidate remains pending visual review.
+"""
+import argparse
+import base64
+import hashlib
+import io
+import json
+import time
+from pathlib import Path
+from urllib.parse import quote, urlparse
+
+from PIL import Image, ImageOps
+from discover_public_photos import QUERIES, LICENSES, fetch, search, seed_search, plain
+from build_photo_pack import ROOT
+
+DEST = ROOT / "assets/photos/v3"
+LEGACY = ROOT / "assets/photos/approved-candidates.json"
+FORMAT = "growthgarden-photo-catalog-v3"
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_bytes(data)
+    temp.replace(path)
+
+def write_json(path, obj):
+    write(path, json.dumps(obj, ensure_ascii=False, sort_keys=True,
+                          separators=(",", ":")).encode("utf-8"))
+
+def image_bytes(raw, maximum):
+    with Image.open(io.BytesIO(raw)) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        if min(im.size) < 80:
+            raise ValueError("image too small")
+        im.thumbnail((maximum, maximum), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "WEBP", quality=82 if maximum > 320 else 78, method=4)
+        return buf.getvalue(), list(im.size)
+
+def asset(dest, raw, kind, maximum):
+    data, size = image_bytes(raw, maximum)
+    sha = digest(data)
+    path = f"{kind}/{sha}.webp"
+    if not (dest / path).exists():
+        write(dest / path, data)
+    return {"path":path, "sha256":sha, "bytes":len(data),
+            "width":size[0], "height":size[1]}
+
+def make_row(dest, row, raw, original=None):
+    if row.get("license") not in LICENSES or row.get("license_url") != LICENSES[row["license"]]:
+        raise ValueError("unsupported license")
+    if not row.get("author") or not row.get("source","").startswith("https://commons.wikimedia.org/wiki/File:"):
+        raise ValueError("missing attribution")
+    word = row["word"]
+    if not word.isascii() or not word.isalnum():
+        raise ValueError("invalid word")
+    r = {k:row[k] for k in ("word","file","author","license","license_url","source")}
+    r.update(id=digest((word+"\n"+row["source"].replace(" ","_")).encode()),
+             review="pending_visual", thumbnail=asset(dest, raw, "thumb", 320),
+             original=asset(dest, original, "full", 1920) if original else None,
+             changes="EXIF orientation; resized and WebP encoded",
+             original_kind="normalized_full" if original else "legacy_preview_only")
+    return r
+
+def read_catalog(dest):
+    root = dest / "catalog.json"
+    if not root.exists():
+        return []
+    cat = json.loads(root.read_text(encoding="utf-8"))
+    if cat["format"] != FORMAT:
+        raise ValueError("unknown catalog")
+    rows = []
+    for pack in cat["packs"]:
+        p = dest / pack["path"]
+        data = p.read_bytes()
+        if digest(data) != pack["sha256"]:
+            raise ValueError("existing pack checksum mismatch")
+        rows.extend(json.loads(data)["photos"])
+    return rows
+
+def publish(dest, rows, failures):
+    groups = {}
+    for r in rows:
+        groups.setdefault(r["word"], []).append(r)
+    packs = []
+    for word, items in sorted(groups.items()):
+        for start in range(0, len(items), 20):
+            obj = {"format":"growthgarden-photo-shard-v3",
+                   "word":word,"photos":sorted(items[start:start+20], key=lambda r:r["id"])}
+            data = json.dumps(obj, ensure_ascii=False, sort_keys=True,
+                              separators=(",",":")).encode()
+            sha = digest(data)
+            path = f"packs/{word}-{sha}.json"
+            write(dest / path, data)
+            packs.append({"word":word,"path":path,"count":len(obj["photos"]),
+                          "sha256":sha,"bytes":len(data)})
+    write_json(dest / "catalog.json", {"format":FORMAT,"count":len(rows),"packs":packs})
+    write_json(dest / "build-report.json", {"count":len(rows),
+        "full_count":sum(r["original"] is not None for r in rows),
+        "legacy_preview_count":sum(r["original"] is None for r in rows),
+        "failures":failures,"review":"pending_visual"})
+
+def collect(dest, legacy, target, per_word, online):
+    rows = read_catalog(dest)
+    seen = {(r["word"],r["source"].replace(" ","_")) for r in rows}
+    sources = {r["source"].replace(" ","_") for r in rows}
+    hashes = {r["thumbnail"]["sha256"] for r in rows}
+    failures = []
+    if legacy.exists():
+        for r in json.loads(legacy.read_text(encoding="utf-8"))["photos"]:
+            key = (r["word"],r["source"].replace(" ","_"))
+            if key in seen or key[1] in sources:
+                continue
+            raw = base64.b64decode(r["data"].split(",",1)[1], validate=True)
+            item = make_row(dest,r,raw)
+            if item["thumbnail"]["sha256"] in hashes:
+                continue
+            rows.append(item); seen.add(key); sources.add(key[1]); hashes.add(item["thumbnail"]["sha256"])
+    # Persist migrated catalog before network work; checkpoint after each word.
+    publish(dest,rows,failures)
+    if not online:
+        return rows
+    for word,q in QUERIES.items():
+        if len(rows) >= target:
+            break
+        count = sum(r["word"] == word for r in rows)
+        if count >= per_word:
+            continue
+        try:
+            candidates = seed_search(word) + search(q)
+            for p in candidates:
+                if count >= per_word or len(rows) >= target:
+                    break
+                name = p["title"].removeprefix("File:")
+                source = "https://commons.wikimedia.org/wiki/File:" + quote(name.replace(" ","_"))
+                key = (word,source)
+                if source in sources or key in seen or not p.get("imageinfo"):
+                    continue
+                info = p["imageinfo"][0]
+                meta = info.get("extmetadata",{})
+                lic = meta.get("LicenseShortName",{}).get("value")
+                author = plain(meta.get("Artist",{}).get("value",""))
+                url = info.get("url","")
+                if (lic not in LICENSES or not author or len(author)>300 or len(name)>500
+                    or not url.startswith("https://") or urlparse(url).hostname!="upload.wikimedia.org"
+                    or info.get("mime") not in ("image/jpeg","image/png","image/webp")):
+                    continue
+                try:
+                    raw = fetch(url)
+                    item = make_row(dest,{"word":word,"file":name,"author":author,
+                        "license":lic,"license_url":LICENSES[lic],"source":source},raw,raw)
+                    if item["thumbnail"]["sha256"] in hashes:
+                        continue
+                    rows.append(item); seen.add(key); sources.add(source); hashes.add(item["thumbnail"]["sha256"])
+                    count += 1
+                    print("OK",word,name,flush=True)
+                except Exception as exc:
+                    failures.append({"word":word,"file":name,"error":str(exc)})
+                time.sleep(.5)
+        except Exception as exc:
+            failures.append({"word":word,"error":str(exc)})
+        publish(dest,rows,failures)
+    publish(dest,rows,failures)
+    return rows
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--target",type=int,default=500)
+    p.add_argument("--per-word",type=int,default=8)
+    p.add_argument("--online",action="store_true")
+    p.add_argument("--dest",type=Path,default=DEST)
+    p.add_argument("--legacy",type=Path,default=LEGACY)
+    a=p.parse_args()
+    if not 1<=a.target<=10000 or not 1<=a.per_word<=20:
+        p.error("target 1..10000; per-word 1..20")
+    rows=collect(a.dest,a.legacy,a.target,a.per_word,a.online)
+    print(f"Published {len(rows)} candidates; parent review still required.")
+
+if __name__=="__main__":
+    main()
