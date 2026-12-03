@@ -26,3 +26,6 @@ New AI-assisted original comic panels: brush, rain, school, delivery. Generated 
 
 ## V2.9.5
 Twelve AI-assisted original panels for greet, turntoy, quietplace, spillwater. Wide panels cropped individually, JPEG, max 512 px. Fictional characters only.
+
+## V2.9.6
+Twelve original AI-assisted panels: handwash, socks, lunch, bedtime. Captions revised to reflect visible actions. Fictional characters only.

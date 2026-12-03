@@ -100,3 +100,6 @@ python -m unittest discover -s tests -v
 
 ## V2.9.5
 20组完整漫画、60张JPEG内置，50组脚本不变。新增内置 greet、turntoy、quietplace、spillwater。71项公开离线缓存资源；其余30组待配图。
+
+## V2.9.6
+24组完整漫画、72张JPEG内置。修订洗手吃饭、午餐准备、穿袜子、睡前准备文字以匹配画面。83项公开缓存资源。
