@@ -246,6 +246,31 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
         self.assertEqual(self.page.evaluate("[photoCount(),pendingPack.length,photoDecisions.size]"),[1000,0,1])
 
+    def test_blob_photo_index_render_and_cleanup(self):
+        if os.getenv('TEST_FILE_MODE') == '1':
+            self.skipTest('IndexedDB requires stable HTTP origin')
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        info = self.page.evaluate("""async () => {
+            const canvas=document.createElement('canvas');canvas.width=canvas.height=100;
+            const ctx=canvas.getContext('2d');ctx.fillStyle='green';ctx.fillRect(0,0,100,100);
+            const data=canvas.toDataURL('image/png');
+            await saveWordPhoto('garbage',[data],{});
+            const ref=photoList('garbage')[0],blob=await readPhotoBlob(ref);
+            return {ref,size:blob.size,metadataOnly:!(JSON.stringify(await readPhotoDB()).includes('base64,'))};
+        }""")
+        self.assertTrue(info['ref'].startswith('gg-photo:'))
+        self.assertTrue(info['metadataOnly'])
+        self.assertGreater(info['size'],0)
+        self.page.reload()
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#photoSearch').fill('垃圾车')
+        self.page.wait_for_function("document.querySelector('#photoPreview img[data-photo-ref]')?.dataset.photoReady === 'yes'")
+        self.assertTrue(self.page.locator('#photoPreview img[data-photo-ref]').get_attribute('src').startswith('blob:'))
+        self.page.locator('#photoPreview').get_by_role('button',name='删除').click()
+        self.page.wait_for_function("photoList('garbage').length === 0")
+        self.assertTrue(self.page.evaluate("(async ref=>{try{await readPhotoBlob(ref);return false}catch(e){return true}})",info['ref']))
+
     def test_photo_coverage_and_search(self):
         self.page.locator('[data-nav=parent]').click()
         expect(self.page.get_by_role('heading', name='词汇库与图片覆盖')).to_be_visible()
