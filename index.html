@@ -1254,7 +1254,7 @@ function aiShowPractice(){
  let root=aiEl('aiPractice');if(!root)return;root.replaceChildren();if(aiRunIndex<0||aiRunIndex>=aiApproved.length)return;
  let item=aiApproved[aiRunIndex];aiText(root,'h4','第 '+(aiRunIndex+1)+' / '+aiApproved.length+' 题 · '+item.title);aiContextView(root,item);aiText(root,'p',item.prompt);if(item.followups){let follow=document.createElement('details');root.appendChild(follow);aiText(follow,'summary','展开两道追问');item.followups.forEach((q,i)=>{aiText(follow,'p','追问 '+(i+1)+'：'+q.prompt);let d=document.createElement('details');follow.appendChild(d);aiText(d,'summary','查看该题提示与示范');aiText(d,'p','提示：'+q.hint+'；示范：'+q.answer)})}
  aiAction(root,'查看家长提示',()=>{if(!root.querySelector('.ai-hint')){let h=aiText(root,'p','提示：'+item.hint+'；示范：'+item.answer+'；活动：'+item.activity);h.className='ai-hint'}});
- if(item.id){for(const [status,label] of [['participated','记录参与并下一项'],['supported','记录成人协助并下一项'],['skipped','记录跳过并下一项']])aiAction(root,label,()=>{p32LogAI(item,status);aiRunIndex++;aiShowPractice();let report=aiEl('p32Report');if(report)report.outerHTML=p32ReportPanel()})}
+ if(item.id){for(const [status,label] of [['participated','记录参与并下一项'],['supported','记录成人协助并下一项'],['skipped','记录跳过并下一项']])aiAction(root,label,()=>{const saved=p32LogAI(item,status);aiRunIndex++;aiShowPractice();let report=aiEl('p32Report');if(report)report.outerHTML=p32ReportPanel();if(!saved)aiEl('aiStatus').textContent='参与记录仅在当前页面可用，请及时备份。'})}
  aiAction(root,'下一题 / 跳过',()=>{aiRunIndex++;aiShowPractice()});aiAction(root,'结束 / 休息',()=>{aiRunIndex=-1;aiShowPractice()});
  aiText(root,'p','不记录得分。可选择记录参与情况或不记录直接跳过；孩子可随时停止。');
 }
@@ -1336,13 +1336,18 @@ function p32Plan({bank=[],records=[],observations=[],aiItems=[],aiRecords=[],foc
   candidates.push({source:'ai',id:item.id,mode,level,item,reason:d.reason,at:hist.at(-1)?.at||0,preferred:0});
  }
  const reviewCounts=Object.fromEntries(Object.keys(P32_MODES).map(m=>[m,candidates.filter(c=>c.mode===m&&c.reason==='review').length]));
- const chosen=allowed||Object.keys(P32_MODES).sort((a,b)=>reviewCounts[b]-reviewCounts[a])[0];
+ const modeUse=Object.fromEntries(Object.keys(P32_MODES).map(m=>[m,rr.filter(r=>r.mode===m&&r.at>=p32Offset(now,-27)&&r.status!=='skipped').length+ar.filter(r=>r.mode===m&&r.at>=p32Offset(now,-27)&&r.status!=='skipped').length]));
+ const modes=Object.keys(P32_MODES),offset=Math.floor(p32Offset(now,0)/86400000)%modes.length;const rotated=[...modes.slice(offset),...modes.slice(0,offset)];
+ const chosen=allowed||rotated.sort((a,b)=>reviewCounts[b]-reviewCounts[a]||modeUse[a]-modeUse[b])[0];
  const ordered=(pool)=>pool.sort((a,b)=>Number(b.mode===chosen)-Number(a.mode===chosen)||b.preferred-a.preferred||Number(b.source==='local')-Number(a.source==='local')||a.at-b.at||a.id.localeCompare(b.id));
  const selected=[],keys=new Set();let newCount=0;
  const take=(pool,label)=>{if(selected.length>=max)return;const c=ordered(pool).find(c=>!keys.has(c.source+'|'+c.id)&&(c.reason!=='new'||newCount<1));if(c){keys.add(c.source+'|'+c.id);if(c.reason==='new')newCount++;selected.push({...c,label})}};
  const review=candidates.filter(c=>c.reason==='review'),warm=candidates.filter(c=>c.reason==='revisit'),fresh=candidates.filter(c=>c.reason==='new'),revisitSkip=candidates.filter(c=>c.reason==='skip');
  if(max>1)take(warm,'熟悉热身 / 到期复习');
- take(review,'近期巩固');take(fresh,'可选新任务');
+ take(review,'近期巩固');
+ const matchingAI=fresh.filter(c=>c.source==='ai'&&c.mode===chosen);
+ if(selected.length<max&&matchingAI.length&&(!selected.length||selected.some(c=>c.source==='local'))&&!selected.some(c=>c.source==='ai'))take(matchingAI,'可选AI新任务');
+ take(fresh,'可选新任务');
  while(selected.length<max){let n=selected.length;take(review,'近期巩固');take(warm,'到期复习');take(revisitSkip,'可选重新尝试');take(fresh,'可选新任务');if(n===selected.length)break}
  return {items:selected,focus:chosen,ceilings,reviewCounts,rest:false,reason:selected.length?'本地记录与已审核题库联合推荐；今天已记录过的项目不自动重复。':'当前没有合适的到期项目，可以自由活动或休息。'};
 }
@@ -1355,14 +1360,15 @@ function p32LogAI(item,status){
  db.aiPractice=[...p32AIHistory(),record].slice(-5000);save();return storageOK;
 }
 function p32Inputs(){
- let rows=[];try{rows=aiLibraryRead()}catch(e){}
+ let rows=[],libraryError=false;try{rows=aiLibraryRead()}catch(e){libraryError=true}
  const focus=aiEl('p32Focus')?.value||'auto',energy=aiEl('p32Energy')?.value||'auto',ceiling=aiEl('p32Level')?.value||'auto',includeAI=aiEl('p32IncludeAI')?.checked!==false;
- return {bank:allQ().map(q=>({...q,category:q.word?byId[q.word]?.cat:null})),records:db.records,observations:observations(),aiItems:includeAI?rows:[],aiRecords:p32AIHistory(),focus:focus==='auto'&&Object.hasOwn(P32_MODES,db.settings.focus)?db.settings.focus:focus,energy,ceiling,limit:db.settings.limit,targets:targetWords(),topic:db.settings.topic||'all'};
+ return {libraryError,bank:allQ().map(q=>({...q,category:q.word?byId[q.word]?.cat:null})),records:db.records,observations:observations(),aiItems:includeAI?rows:[],aiRecords:p32AIHistory(),focus:focus==='auto'&&Object.hasOwn(P32_MODES,db.settings.focus)?db.settings.focus:focus,energy,ceiling,limit:db.settings.limit,targets:targetWords(),topic:db.settings.topic||'all'};
 }
-function p32Panel(){return '<section class="panel" id="p32Panel"><h3>V3.2 个性化每日训练</h3><p class="small">依据近14–28天实际练习和家长设置，优先复用已审核内容。不是能力分数、诊断或治疗计划。默认最多3项，每次最多1个新任务；允许跳过、休息。所有分析均在本地进行。</p><div class="row"><label>重点 <select id="p32Focus"><option value="auto">按记录及设置建议</option>'+aiOptions(P32_MODES)+'</select></label><label>参与意愿 <select id="p32Energy"><option value="auto">参考今天家长观察</option><option value="normal">愿意练习</option><option value="short">只试一项</option><option value="rest">今天休息</option></select></label><label>任务上限 <select id="p32Level"><option value="auto">保守建议</option><option value="1">单级</option><option value="2">最多两级</option></select></label><label><input type="checkbox" id="p32IncludeAI" checked> 包含已审核AI题库</label></div><p><button class="primary" onclick="p32ShowPlan()">生成今日个性化计划</button></p><div id="p32Plan" aria-live="polite"></div><p class="small">网页练习与AI陪伴题分别开启；AI题目只记录家长明确选择的参与情况，不作自动评分。</p></section>'+p32ReportPanel()}
+function p32Panel(){return '<section class="panel" id="p32Panel"><h3>V3.2 个性化每日训练</h3><p class="small">依据近14–28天实际练习和家长设置，优先复用已审核内容。不是能力分数、诊断或治疗计划。默认最多3项，每次最多1个新任务；允许跳过、休息。所有分析均在本地进行。</p><div class="row"><label>重点 <select id="p32Focus" onchange="p32Invalidate()"><option value="auto">按记录及设置建议</option>'+aiOptions(P32_MODES)+'</select></label><label>参与意愿 <select id="p32Energy" onchange="p32Invalidate()"><option value="auto">参考今天家长观察</option><option value="normal">愿意练习</option><option value="short">只试一项</option><option value="rest">今天休息</option></select></label><label>任务上限 <select id="p32Level" onchange="p32Invalidate()"><option value="auto">保守建议</option><option value="1">单级</option><option value="2">最多两级</option></select></label><label><input type="checkbox" id="p32IncludeAI" checked onchange="p32Invalidate()"> 包含已审核AI题库</label></div><p><button class="primary" onclick="p32ShowPlan()">生成今日个性化计划</button></p><div id="p32Plan" aria-live="polite"></div><p class="small">网页练习与AI陪伴题分别开启；AI题目只记录家长明确选择的参与情况，不作自动评分。</p></section>'+p32ReportPanel()}
+function p32Invalidate(){p32Current=null;const root=aiEl('p32Plan');if(root)root.textContent='设置已改变，请重新生成计划。'}
 function p32ShowPlan(){
  const root=aiEl('p32Plan');if(!root)return;root.replaceChildren();
- const p=p32Current=p32Plan(p32Inputs());aiText(root,'p',p.reason);if(!p.items.length)return;
+ const inputs=p32Inputs(),p=p32Current=p32Plan(inputs);aiText(root,'p',p.reason);if(inputs.libraryError)aiText(root,'p','AI题库暂不可读，本轮仅使用本地题库。');if(!p.items.length)return;
  aiText(root,'p','建议重点：'+P32_MODES[p.focus]+'；'+p.ceilings[p.focus].reason);
  p.items.forEach((c,i)=>{let box=document.createElement('section');box.className='panel';root.appendChild(box);const name=c.source==='ai'?c.item.title:c.q.word?byId[c.q.word]?.name:c.q.prompt;aiText(box,'h4',(i+1)+'. '+c.label+' · '+P32_MODES[c.mode]);aiText(box,'p',(c.source==='ai'?'已审核AI题库':'本地题库')+' · '+name)});
  const local=p.items.filter(c=>c.source==='local'),ai=p.items.filter(c=>c.source==='ai');
