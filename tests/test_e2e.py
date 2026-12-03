@@ -645,6 +645,46 @@ class GrowthGardenE2E(unittest.TestCase):
         panel.get_by_role('button', name='清除AI内容').click()
         expect(panel.get_by_role('button', name='开始家长陪伴练习')).to_have_count(0)
 
+
+    def test_ai_library_reuse_edit_favorite_and_delete(self):
+        self.page.locator('[data-nav=parent]').click()
+        self.page.evaluate("""() => {
+            aiDraft=[{title:'找杯子',prompt:'请找一个杯子',answer:'指向杯子',hint:'看看桌上',activity:'用真实杯子示范',domain:'language',theme:'home',level:'easy'}];
+            aiRender();
+        }""")
+        self.page.get_by_role('button',name='审核通过并加入本次练习').click()
+        library=self.page.locator('#aiLibraryPanel')
+        expect(library).to_contain_text('已保存 1 / 300')
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        expect(library).to_contain_text('找杯子')
+        library.get_by_role('button',name='收藏',exact=True).click()
+        self.page.locator('#aiLibraryFavorite').check()
+        expect(library).to_contain_text('★ 找杯子')
+        library.get_by_role('button',name='编辑',exact=True).click()
+        editor=self.page.locator('#aiLibraryEdit')
+        editor.get_by_label('标题',exact=True).fill('寻找水杯')
+        editor.get_by_role('button',name='保存修改').click()
+        expect(self.page.locator('#aiLibraryStatus')).to_contain_text('重新审核')
+        editor.get_by_role('checkbox').check()
+        editor.get_by_role('button',name='保存修改').click()
+        expect(library).to_contain_text('寻找水杯')
+        self.page.locator('#aiLibrarySearch').fill('没有匹配')
+        expect(library).to_contain_text('符合筛选 0 项')
+        self.page.locator('#aiLibrarySearch').fill('')
+        library.get_by_role('button',name='加入本次练习',exact=True).click()
+        self.page.get_by_role('button',name='开始家长陪伴练习').click()
+        expect(self.page.locator('#aiPractice')).to_contain_text('寻找水杯')
+        self.page.get_by_role('button',name='结束 / 休息').click()
+        self.page.get_by_role('button',name='清除AI内容').click()
+        expect(library).to_contain_text('寻找水杯')
+        library.get_by_role('button',name='删除',exact=True).click()
+        expect(library).to_contain_text('暂无已保存题目')
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        expect(library).to_contain_text('暂无已保存题目')
+        self.assertEqual(self.page.evaluate('db.records.length'),0)
+
 if __name__ == '__main__': unittest.main(verbosity=2)
 
 
