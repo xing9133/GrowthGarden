@@ -20,3 +20,6 @@ New AI-assisted original comic panels: brush, rain, school, delivery. Generated 
 
 ## V2.9.1
 12 new AI-assisted fictional story panels: ball, help, library, coat. Individually cropped and JPEG compressed to at most 512 px on the long side. All twelve existing story sets now have built-in comics. No child photographs or private information used. Visual comprehension in actual family use is not yet validated.
+
+## V2.9.3
+12 JPEG panels for clarify, waterbreak, tidyteam, pencils generated in the previous version are now stored as original binary files. All sixteen illustrated stories use 48 bundled panels; four new text-first stories still await illustrations. No child likeness or private data used.
