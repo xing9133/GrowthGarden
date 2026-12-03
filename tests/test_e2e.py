@@ -271,6 +271,66 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.wait_for_function("photoList('garbage').length === 0")
         self.assertTrue(self.page.evaluate("(async ref=>{try{await readPhotoBlob(ref);return false}catch(e){return true}})",info['ref']))
 
+    def test_public_catalog_lazy_loading_and_offline_approval(self):
+        if os.getenv('TEST_FILE_MODE') == '1':
+            self.skipTest('Public catalog requires HTTP')
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        self.page.evaluate("navigator.serviceWorker.ready")
+        self.page.wait_for_function("!!navigator.serviceWorker.controller")
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#photoSearch').fill('垃圾车')
+        self.page.evaluate("loadPublicPhotoPack()")
+        self.assertGreater(self.page.evaluate("publicPhotoCatalog.count"),0)
+        self.assertEqual(self.page.evaluate("pendingPack.length"),0)
+        self.page.evaluate("loadPublicPhotoCategory(true)")
+        self.assertGreater(self.page.evaluate("pendingPack.length"),0)
+        self.assertTrue(self.page.evaluate("pendingPack.every(r=>r.word==='garbage' && r.data.startsWith('assets/photos/v3/thumb/'))"))
+        self.assertFalse(self.page.evaluate("visualReady('garbage')"))
+        self.page.locator('#packPreview img').first.scroll_into_view_if_needed()
+        self.page.wait_for_function("document.querySelector('#packPreview img')?.naturalWidth>0")
+        self.page.evaluate("approvePack(0)")
+        self.assertTrue(self.page.evaluate("visualReady('garbage')"))
+        self.assertTrue(self.page.evaluate("validPhotoRef(photoList('garbage')[0])"))
+        self.context.set_offline(True)
+        self.page.reload()
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#photoSearch').fill('垃圾车')
+        self.page.wait_for_function("document.querySelector('#photoPreview img[data-photo-ref]')?.dataset.photoReady==='yes'")
+        self.context.set_offline(False)
+
+    def test_photo_runtime_1000_full_size_generated_thumbnails(self):
+        if os.getenv('TEST_FILE_MODE') == '1':
+            self.skipTest('IndexedDB requires HTTP')
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        result=self.page.evaluate("""async () => {
+            const canvas=document.createElement('canvas');canvas.width=canvas.height=320;
+            const ctx=canvas.getContext('2d'),items={};
+            let total=0;
+            for(let n=0;n<1000;n++){
+                const gradient=ctx.createLinearGradient(0,0,320,320);
+                gradient.addColorStop(0,'rgb('+n%256+','+Math.floor(n/256)+',100)');
+                gradient.addColorStop(1,'#eeeeaa');
+                ctx.fillStyle=gradient;ctx.fillRect(0,0,320,320);
+                ctx.fillStyle='black';ctx.font='36px sans-serif';ctx.fillText('fixture '+n,20,160);
+                const data=canvas.toDataURL('image/jpeg',.8);
+                total+=data.length;
+                (items[W[Math.floor(n/20)].id]??=[]).push(data);
+            }
+            const prepared=await preparePhotoRecords(Object.entries(items).map(([id,a])=>photoWordRecord(id,a,{})));
+            await writePhotoDB(prepared,[],true);
+            const rows=await readPhotoDB();
+            hydratePhotoRecords(rows);
+            return {count:photoCount(),refs:Object.values(photos).flat().every(validPhotoRef),indexBytes:JSON.stringify(rows).length,encodedBytes:total};
+        }""")
+        self.assertEqual(result['count'],1000)
+        self.assertTrue(result['refs'])
+        self.assertLess(result['indexBytes'],result['encodedBytes']/10)
+        self.page.reload()
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        self.assertEqual(self.page.evaluate("photoCount()"),1000)
+        self.assertTrue(self.page.evaluate("Object.values(photos).flat().every(validPhotoRef)"))
+
     def test_photo_coverage_and_search(self):
         self.page.locator('[data-nav=parent]').click()
         expect(self.page.get_by_role('heading', name='词汇库与图片覆盖')).to_be_visible()
