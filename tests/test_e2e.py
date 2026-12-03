@@ -463,7 +463,8 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.reload()
         self.page.locator('[data-nav=parent]').click()
         expect(self.page.locator('.stat b').first).to_have_text('1')
-        self.page.get_by_role('button', name='检查离线资源').click()
+        offline_panel = self.page.locator('section.panel').filter(has=self.page.get_by_role('heading', name='安装与离线使用', exact=True))
+        offline_panel.get_by_role('button', name='检查离线资源', exact=True).click()
         expect(self.page.locator('#pwaState')).to_contain_text('已缓存')
         self.context.set_offline(False)
 
@@ -834,6 +835,37 @@ class GrowthGardenE2E(unittest.TestCase):
         report=json.loads(download.value.path().read_text(encoding='utf-8'))
         self.assertEqual(report['format'],'growthgarden-training-summary-v1')
         self.assertEqual(next(r for r in report['analysis'] if r['mode']=='understand')['current']['skipped'],1)
+
+
+    def test_v33_mobile_parent_and_offline_personalization(self):
+        self.page.set_viewport_size({'width': 360, 'height': 800})
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('#releaseHealth')).to_contain_text('V3.3.0')
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        self.page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=60000)
+        self.page.evaluate("aiLibraryAdd({title:'找杯子',prompt:'请找一个杯子',answer:'指向杯子',hint:'看桌上',activity:'用杯子练习',domain:'language',level:'easy'})")
+        self.context.set_offline(True)
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('#p32Source').select_option('ai')
+        self.page.locator('#p32Energy').select_option('short')
+        self.page.get_by_role('button',name='生成今日个性化计划').click()
+        expect(self.page.locator('#p32Plan')).to_contain_text('找杯子')
+        self.page.locator('#p32Plan').get_by_role('button',name='开始此项').click()
+        self.page.locator('#p32Practice').get_by_role('button',name='提示后完成').click()
+        expect(self.page.locator('#p32Practice')).to_contain_text('已保存本地参与记录')
+        self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        self.context.set_offline(False)
+
+    def test_v33_invalid_backup_does_not_overwrite(self):
+        self.start('看图认物',kind='name')
+        self.page.get_by_role('button',name='独立回答').click()
+        self.page.locator('[data-nav=parent]').click()
+        before=self.page.evaluate("localStorage.getItem('growthGarden-v1-local')")
+        self.page.locator('input[onchange="importJSON(this)"]').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{"version":1,"records":[],"aiPracticeRecords":[{"id":"bad"}]}'})
+        self.page.wait_for_timeout(250)
+        self.assertEqual(self.page.evaluate("localStorage.getItem('growthGarden-v1-local')"),before)
+        expect(self.page.locator('.stat b').first).to_have_text('1')
 
 if __name__ == '__main__': unittest.main(verbosity=2)
 
