@@ -685,6 +685,53 @@ class GrowthGardenE2E(unittest.TestCase):
         expect(library).to_contain_text('暂无已保存题目')
         self.assertEqual(self.page.evaluate('db.records.length'),0)
 
+
+    def test_ai_specialized_story_generation_and_reuse(self):
+        self.page.locator('[data-nav=parent]').click()
+        self.page.evaluate("""() => {
+            const original=window.fetch.bind(window);
+            window.aiSpecialPayload=null;
+            window.fetch=async(url,opts)=>{
+                if(String(url)!=='https://example.test/v1/chat/completions')return original(url,opts);
+                window.aiSpecialPayload=JSON.parse(opts.body);
+                const item={title:'整理积木',prompt:'先做了什么？',answer:'拿出积木。',hint:'想想第一句。',activity:'用积木复述。',context:['小朋友拿出积木。','搭好一座小桥。','玩完放回盒子。'],followups:[{prompt:'积木放在哪里？',answer:'盒子里。',hint:'想想最后一句。'},{prompt:'怎样整理玩具？',answer:'放回原处。',hint:'看看玩具盒。'}]};
+                return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({items:[item]})}}]}),{status:200});
+            };
+        }""")
+        self.page.locator('#aiProvider').select_option('custom')
+        self.page.locator('#aiUrl').fill('https://example.test/v1/chat/completions')
+        self.page.locator('#aiModel').fill('test-model')
+        self.page.locator('#aiKey').fill('test-key')
+        self.page.locator('#aiKind').select_option('story')
+        self.page.locator('#aiCount').select_option('1')
+        self.page.locator('#aiConsent').check()
+        self.page.get_by_role('button',name='生成训练草稿').click()
+        expect(self.page.locator('#aiStatus')).to_contain_text('生成成功')
+        self.assertEqual(self.page.evaluate('JSON.parse(window.aiSpecialPayload.messages[1].content).kind'),'连续故事与复述')
+        expect(self.page.locator('#aiResults')).to_contain_text('搭好一座小桥。')
+        expect(self.page.locator('#aiResults')).to_contain_text('怎样整理玩具？')
+        self.page.get_by_role('button',name='审核通过并加入本次练习').click()
+        self.page.reload()
+        self.page.locator('[data-nav=parent]').click()
+        library=self.page.locator('#aiLibraryPanel')
+        self.page.locator('#aiLibraryKind').select_option('general')
+        expect(library).to_contain_text('符合筛选 0 项')
+        self.page.locator('#aiLibraryKind').select_option('story')
+        expect(library).to_contain_text('整理积木')
+        library.get_by_role('button',name='编辑',exact=True).click()
+        editor=self.page.locator('#aiLibraryEdit')
+        editor.get_by_label('情境 2',exact=True).fill('搭好一座小屋。')
+        editor.get_by_role('checkbox').check()
+        editor.get_by_role('button',name='保存修改').click()
+        expect(library).to_contain_text('搭好一座小屋。')
+        library.get_by_role('button',name='加入本次练习',exact=True).click()
+        self.page.get_by_role('button',name='开始家长陪伴练习').click()
+        practice=self.page.locator('#aiPractice')
+        expect(practice).to_contain_text('搭好一座小屋。')
+        practice.get_by_text('展开两道追问',exact=True).click()
+        expect(practice.get_by_text('追问 2：怎样整理玩具？',exact=True)).to_be_visible()
+        self.assertEqual(self.page.evaluate('db.records.length'),0)
+
 if __name__ == '__main__': unittest.main(verbosity=2)
 
 
