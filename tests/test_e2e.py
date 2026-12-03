@@ -481,6 +481,25 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.get_by_role('button', name='独立回答').click()
         self.assertEqual(self.records()[-1]['status'], 'independent')
 
+    def test_environment_audio_catalog_and_persistent_approval(self):
+        if os.getenv('TEST_FILE_MODE') == '1':
+            self.skipTest('Audio catalog requires HTTP')
+        self.page.wait_for_function("!!envDB")
+        self.page.locator('[data-nav=parent]').click()
+        self.page.evaluate("loadEnvironmentPack()")
+        self.assertGreaterEqual(self.page.evaluate("environmentCandidates.length"),50)
+        self.assertFalse(self.page.evaluate("environmentEligible(environmentCandidates.find(r=>r.id==='commons-694447'))"))
+        self.page.evaluate("changeEnvironment(environmentCandidates.findIndex(r=>r.category==='dog'),true)")
+        self.page.wait_for_function("approvedEnvironment.some(r=>r.category==='dog')")
+        self.page.reload()
+        self.page.wait_for_function("!!envDB && approvedEnvironment.some(r=>r.category==='dog')")
+        self.assertGreater(self.page.evaluate("environmentQuestions().length"),0)
+        self.assertTrue(self.page.evaluate("!localStorage.getItem(ENV_KEY)"))
+        self.page.locator('[data-nav=parent]').click()
+        self.page.evaluate("loadEnvironmentPack()")
+        self.page.evaluate("changeEnvironment(environmentCandidates.findIndex(r=>r.id===approvedEnvironment[0].id),false)")
+        self.page.wait_for_function("approvedEnvironment.length===0")
+
     def test_recorded_animal_audio(self):
         if os.getenv('TEST_FILE_MODE') == '1':
             self.skipTest('Recorded audio pack requires an HTTP origin')
