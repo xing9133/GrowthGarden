@@ -404,7 +404,7 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertEqual(self.records()[-1]['storyMedia'], 'comic')
 
     def test_new_comic_stories_and_report(self):
-        for story in ['brush','rain','school','delivery','ball','help','library','coat','clarify','waterbreak','tidyteam','pencils']:
+        for story in ['brush','rain','school','delivery','ball','help','library','coat','clarify','waterbreak','tidyteam','pencils','greet','turntoy','quietplace','spillwater']:
             self.page.evaluate("(story)=>openStoryBook(story)", story)
             for i in range(3):
                 self.page.wait_for_function("document.querySelector('.book-page img.comic-pic')?.naturalWidth >= 100")
@@ -423,7 +423,7 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertEqual(self.page.evaluate('db.records.length'), 0)
 
     def test_expanded_story_library(self):
-        self.page.evaluate("openStoryBook('greet')")
+        self.page.evaluate("openStoryBook('handwash')")
         expect(self.page.get_by_text('漫画尚不完整，当前仅提供家长陪伴共读。')).to_be_visible()
         self.page.locator('.book-library summary').click()
         self.page.locator('#bookCategory').select_option('幼儿园与课堂')
@@ -441,17 +441,17 @@ class GrowthGardenE2E(unittest.TestCase):
             for (let i=1; i<=3; i++) {
                 ctx.fillStyle = ['#e5a064','#7ab689','#729cca'][i-1];
                 ctx.fillRect(0,0,160,160);
-                frames['sf-greet-'+i] = canvas.toDataURL('image/jpeg',.8);
+                frames['sf-handwash-'+i] = canvas.toDataURL('image/jpeg',.8);
             }
             return JSON.stringify({format:'growthgarden-comics-v1',frames});
         }""")
         self.page.locator('[data-nav=parent]').click()
         self.page.locator('input[onchange="importComics(this)"]').set_input_files({"name":"comic.json","mimeType":"application/json","buffer":pack.encode("utf-8")})
-        self.page.wait_for_function("storyComplete('greet')")
-        self.page.evaluate("openStoryBook('greet')")
+        self.page.wait_for_function("storyComplete('handwash')")
+        self.page.evaluate("openStoryBook('handwash')")
         expect(self.page.locator('.book-page img.comic-pic')).to_be_visible()
         self.page.get_by_role('button', name='玩故事排序').click()
-        self.assertEqual(self.page.evaluate('qNow().id'), 'e-seq-greet')
+        self.assertEqual(self.page.evaluate('qNow().id'), 'e-seq-handwash')
         names = self.page.evaluate('qNow().seq.map(id=>byId[id].name)')
         for name in names:
             self.page.get_by_role('button', name=name, exact=True).click()

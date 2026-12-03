@@ -23,3 +23,6 @@ New AI-assisted original comic panels: brush, rain, school, delivery. Generated 
 
 ## V2.9.3
 12 JPEG panels for clarify, waterbreak, tidyteam, pencils generated in the previous version are now stored as original binary files. All sixteen illustrated stories use 48 bundled panels; four new text-first stories still await illustrations. No child likeness or private data used.
+
+## V2.9.5
+Twelve AI-assisted original panels for greet, turntoy, quietplace, spillwater. Wide panels cropped individually, JPEG, max 512 px. Fictional characters only.
