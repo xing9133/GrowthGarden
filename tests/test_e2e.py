@@ -422,6 +422,41 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertLessEqual(self.page.evaluate('session.qs.length'), 3)
         self.assertEqual(self.page.evaluate('db.records.length'), 0)
 
+    def test_expanded_story_library(self):
+        self.page.evaluate("openStoryBook('clarify')")
+        expect(self.page.get_by_text('漫画尚不完整，当前仅提供家长陪伴共读。')).to_be_visible()
+        self.page.locator('.book-library summary').click()
+        self.page.locator('#bookCategory').select_option('幼儿园与课堂')
+        expect(self.page.locator('#bookResults')).to_contain_text('老师，我没听清')
+        self.page.locator('#bookSearch').fill('幼儿园')
+        expect(self.page.locator('#bookResults')).to_contain_text('去幼儿园')
+        self.page.locator('summary').filter(has_text='家长分层提问').click()
+        expect(self.page.get_by_text('一级 · 人物与物品')).to_be_visible()
+        self.assertEqual(self.page.evaluate('db.records.length'), 0)
+        pack = self.page.evaluate("""() => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 160; canvas.height = 160;
+            const ctx = canvas.getContext('2d');
+            const frames = {};
+            for (let i=1; i<=3; i++) {
+                ctx.fillStyle = ['#e5a064','#7ab689','#729cca'][i-1];
+                ctx.fillRect(0,0,160,160);
+                frames['sf-clarify-'+i] = canvas.toDataURL('image/jpeg',.8);
+            }
+            return JSON.stringify({format:'growthgarden-comics-v1',frames});
+        }""")
+        self.page.locator('[data-nav=parent]').click()
+        self.page.locator('input[onchange="importComics(this)"]').set_input_files({"name":"comic.json","mimeType":"application/json","buffer":pack.encode("utf-8")})
+        self.page.wait_for_function("storyComplete('clarify')")
+        self.page.evaluate("openStoryBook('clarify')")
+        expect(self.page.locator('.book-page img.comic-pic')).to_be_visible()
+        self.page.get_by_role('button', name='玩故事排序').click()
+        self.assertEqual(self.page.evaluate('qNow().id'), 'e-seq-clarify')
+        names = self.page.evaluate('qNow().seq.map(id=>byId[id].name)')
+        for name in names:
+            self.page.get_by_role('button', name=name, exact=True).click()
+        self.assertEqual(self.records()[-1]['status'], 'independent')
+
 if __name__ == '__main__': unittest.main(verbosity=2)
 
 
