@@ -35,3 +35,6 @@ Twelve original AI-assisted panels: handwash, socks, lunch, bedtime. Captions re
 
 ## V2.9.8
 Nine AI-assisted original panels: showwork, buildbridge, comfortfriend. Excluded title columns, numbered panels and speech bubbles.
+
+## V2.9.9
+Final 45 AI-assisted original panels from a 1536×1024 montage, cropped to exclude headers and story numbers. Approx. 150px individual panels, lower resolution than earlier batches. All 150 panels bundled; fictional characters only.

@@ -404,7 +404,7 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertEqual(self.records()[-1]['storyMedia'], 'comic')
 
     def test_new_comic_stories_and_report(self):
-        for story in ['brush','rain','school','delivery','ball','help','library','coat','clarify','waterbreak','tidyteam','pencils','greet','turntoy','quietplace','spillwater','handwash','socks','lunch','bedtime']:
+        for story in self.page.evaluate('STORY_BANK.map(s=>s[0])'):
             self.page.evaluate("(story)=>openStoryBook(story)", story)
             for i in range(3):
                 self.page.wait_for_function("document.querySelector('.book-page img.comic-pic')?.naturalWidth >= 100")
@@ -424,7 +424,7 @@ class GrowthGardenE2E(unittest.TestCase):
 
     def test_expanded_story_library(self):
         self.page.evaluate("openStoryBook('joinplay')")
-        expect(self.page.get_by_text('漫画尚不完整，当前仅提供家长陪伴共读。')).to_be_visible()
+        expect(self.page.locator('.book-page img.comic-pic')).to_be_visible()
         self.page.locator('.book-library summary').click()
         self.page.locator('#bookCategory').select_option('幼儿园与课堂')
         expect(self.page.locator('#bookResults')).to_contain_text('老师，我没听清')
