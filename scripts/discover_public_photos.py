@@ -24,6 +24,15 @@ def search(q):
     params={"action":"query","format":"json","generator":"search","gsrsearch":q+" filetype:bitmap","gsrnamespace":6,"gsrlimit":12,"prop":"imageinfo","iiprop":"url|mime|extmetadata","iiurlwidth":480,"iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl"}
     result=json.loads(fetch(API+"?"+urlencode(params),2_000_000))
     return sorted(result.get("query",{}).get("pages",{}).values(),key=lambda p:p.get("index",999))
+
+# Curated original Commons sources from LlamaFarm; metadata is fetched live.
+SEED_FILES=[["cat","Black_male_domestic_cat_004.jpg"],["cat","Black_male_domestic_cat_007.jpg"],["fire","AC-130_fire_engine_-_5.jpg"],["fire","Alsager_Carnival_-_vintage_fire_engine_-_Jun_2025.jpg"],["fire","Avia_A31_-_fire_engine_in_Slezské_Rudoltice_(Rosswald).JPG"],["fire","CH_Fire_engine_Berne.jpg"],["fire","FIRE_ENGINE^_-_geograph.org.uk_-_4865105.jpg"],["fire","Fire_Engine_-_geograph.org.uk_-_479766.jpg"],["fire","Fire_engine_-_geograph.org.uk_-_4705111.jpg"],["fire","Fire_engine_ZIL-131_2009_G1.jpg"],["fire","Disneyland-FireEngine01.jpg"],["fire","Nago_Okinawa_Morita-Fire-Fighting-Truck-03.jpg"],["bike","Red_bicycle_(Unsplash).jpg"],["butterfly","Monarch_butterfly_(70387).jpg"]]
+def seed_search(word):
+    names=[name for w,name in SEED_FILES if w==word]
+    if not names: return []
+    params={"action":"query","format":"json","titles":"|".join("File:"+n for n in names),"prop":"imageinfo","iiprop":"url|mime|extmetadata","iiurlwidth":480,"iiextmetadatafilter":"Artist|LicenseShortName|LicenseUrl"}
+    return list(json.loads(fetch(API+"?"+urlencode(params),2_000_000)).get("query",{}).get("pages",{}).values())
+
 def build():
     dest=ROOT/"assets/photos/approved-candidates.json"
     old=json.loads(dest.read_text())
@@ -33,9 +42,9 @@ def build():
         if len(photos)>=100: break
         if sum(r["word"]==word for r in photos)>=3: continue
         try:
-            for p in search(q):
+            for p in seed_search(word)+search(q):
                 name=p["title"].removeprefix("File:"); key=name.replace(" ","_")
-                if key in seen or not name.lower().endswith((".jpg",".jpeg")): continue
+                if not p.get("imageinfo") or key in seen or not name.lower().endswith((".jpg",".jpeg")): continue
                 info=p["imageinfo"][0]; meta=info["extmetadata"]
                 lic=meta.get("LicenseShortName",{}).get("value"); author=plain(meta.get("Artist",{}).get("value",""))
                 url=info.get("thumburl",info.get("url",""))
