@@ -603,6 +603,48 @@ class GrowthGardenE2E(unittest.TestCase):
             self.page.get_by_role('button', name=name, exact=True).click()
         self.assertEqual(self.records()[-1]['status'], 'independent')
 
+
+    def test_ai_parent_generation_review_and_privacy(self):
+        self.page.locator('[data-nav=parent]').click()
+        panel = self.page.locator('#aiPanel')
+        expect(panel).to_be_visible()
+        self.page.evaluate("""() => {
+            const original = window.fetch.bind(window);
+            window.aiTestCalls = [];
+            window.fetch = async (url, options) => {
+                if (String(url) !== 'https://example.test/v1/chat/completions') return original(url, options);
+                window.aiTestCalls.push(JSON.parse(options.body));
+                return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({items:[{
+                    title:'找杯子',prompt:'请找一个杯子',answer:'指向杯子',hint:'看看桌上',activity:'用真实杯子示范'
+                }]})}}]}), {status:200,headers:{'Content-Type':'application/json'}});
+            };
+        }""")
+        self.page.locator('#aiProvider').select_option('custom')
+        self.page.locator('#aiUrl').fill('https://example.test/v1/chat/completions')
+        self.page.locator('#aiModel').fill('test-model')
+        self.page.locator('#aiKey').fill('test-key')
+        self.page.locator('#aiCount').select_option('1')
+        panel.get_by_role('button', name='生成训练草稿').click()
+        expect(self.page.locator('#aiStatus')).to_contain_text('联网授权')
+        self.assertEqual(self.page.evaluate('window.aiTestCalls.length'), 0)
+        self.page.locator('#aiConsent').check()
+        panel.get_by_role('button', name='生成训练草稿').click()
+        expect(self.page.locator('#aiStatus')).to_contain_text('生成成功')
+        expect(self.page.locator('#aiKey')).to_have_value('')
+        self.assertEqual(self.page.evaluate('window.aiTestCalls.length'), 1)
+        self.assertEqual(self.page.evaluate('Object.keys(JSON.parse(window.aiTestCalls[0].messages[1].content)).sort()'), ['count','domain','level','theme'])
+        self.assertFalse(self.page.evaluate("JSON.stringify(localStorage).includes('test-key')"))
+        expect(panel.get_by_role('button', name='开始家长陪伴练习')).to_have_count(0)
+        panel.get_by_role('button', name='审核通过并加入本次练习').click()
+        panel.get_by_role('button', name='开始家长陪伴练习').click()
+        expect(self.page.locator('#aiPractice')).to_contain_text('请找一个杯子')
+        panel.get_by_role('button', name='查看家长提示').click()
+        expect(self.page.locator('#aiPractice')).to_contain_text('看看桌上')
+        panel.get_by_role('button', name='结束 / 休息').click()
+        self.assertEqual(self.page.evaluate('db.records.length'), 0)
+        panel.get_by_role('button', name='清除AI内容').click()
+        expect(panel.get_by_role('button', name='开始家长陪伴练习')).to_have_count(0)
+
 if __name__ == '__main__': unittest.main(verbosity=2)
 
 
