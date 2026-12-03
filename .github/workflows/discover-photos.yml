@@ -6,6 +6,10 @@ on:
         description: 'Discover new public photos (off = migrate existing only)'
         type: boolean
         default: false
+      backfill:
+        description: 'Restore higher-resolution files for existing candidates only'
+        type: boolean
+        default: true
       target:
         description: 'Target total candidate count'
         type: number
@@ -41,11 +45,13 @@ jobs:
       - name: Build binary catalog
         env:
           ONLINE: ${{ inputs.online }}
+          BACKFILL: ${{ github.event_name == 'push' || inputs.backfill }}
           TARGET: ${{ inputs.target }}
           PER_WORD: ${{ inputs.per_word }}
         run: |
           args=(--target "${TARGET:-500}" --per-word "${PER_WORD:-8}")
           if [ "$ONLINE" = "true" ]; then args+=(--online); fi
+          if [ "$BACKFILL" = "true" ]; then args+=(--backfill); fi
           python scripts/publish_photo_catalog.py "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
