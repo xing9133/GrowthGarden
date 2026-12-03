@@ -1025,13 +1025,13 @@ async function aiGenerate(config,input,fetcher=fetch){
  }catch(e){if(e.name==='AbortError')throw Error('接口请求超时；可继续使用本地训练');if(e instanceof TypeError)throw Error('无法连接接口，可能是网络或跨域限制；可继续使用本地训练');throw e}
  finally{clearTimeout(timer)}
 }
-let aiDraft=[],aiApproved=[],aiBusy=false,aiRunIndex=-1;
+let aiDraft=[],aiApproved=[],aiBusy=false,aiRunIndex=-1,aiGeneration=0;
 const aiEl=id=>document.getElementById(id);
 function aiOptions(obj){return Object.entries(obj).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('')}
 function aiPanel(){return '<section class="panel" id="aiPanel"><h3>AI 家庭训练内容生成（家长专用）</h3><p class="small">可选联网功能；仅发送下面所选的通用训练参数，不读取姓名、照片、语音、观察或练习记录。密钥只在当前页面输入，不保存。第三方接口可能记录请求或收费，浏览器跨域限制可能导致连接失败。生成内容必须由家长审核；不用于临床评估、不自动计分。</p><div class="obs-grid"><label>模型服务<select id="aiProvider" onchange="aiProviderChanged()"><option value="openai">OpenAI API</option><option value="deepseek">DeepSeek API</option><option value="custom">兼容接口 / 第三方中转</option></select></label><label>完整接口地址<input id="aiUrl" type="url" value="https://api.openai.com/v1/chat/completions" autocomplete="off"></label><label>模型名称<input id="aiModel" value="gpt-4.1-mini" autocomplete="off" maxlength="100"></label><label>API 密钥<input id="aiKey" type="password" autocomplete="off" maxlength="1000"></label><label>训练领域<select id="aiDomain">'+aiOptions(AI_DOMAINS)+'</select></label><label>情境<select id="aiTheme">'+aiOptions(AI_THEMES)+'</select></label><label>任务难度<select id="aiLevel">'+aiOptions(AI_LEVELS)+'</select></label><label>题数<select id="aiCount"><option>1</option><option>2</option><option selected>3</option></select></label></div><p><label><input type="checkbox" id="aiConsent"> 我是家长，了解接口费用及数据传输，允许本次发送所选通用参数。</label></p><div class="row"><button class="primary" id="aiGenerateBtn" onclick="aiGenerateFromPanel()">生成训练草稿</button><button class="ghost" onclick="aiClearKey()">清除密钥</button><button class="ghost" onclick="aiClearContent()">清除AI内容</button></div><p id="aiStatus" role="status" aria-live="polite"></p><div id="aiResults"></div><div id="aiPractice"></div><p class="small">未配置密钥或网络不可用时，上方本地家庭训练助手和原有题库照常使用。</p></section>'}
 function aiProviderChanged(){let p=AI_PROVIDERS[aiEl('aiProvider').value];if(!p)return;aiEl('aiUrl').value=p.url;aiEl('aiModel').value=p.model;aiClearKey();aiEl('aiConsent').checked=false}
 function aiClearKey(){let e=aiEl('aiKey');if(e)e.value=''}
-function aiClearContent(){aiDraft=[];aiApproved=[];aiRunIndex=-1;aiRender();let e=aiEl('aiStatus');if(e)e.textContent='已清除本次草稿与已审核内容。'}
+function aiClearContent(){aiGeneration++;aiDraft=[];aiApproved=[];aiRunIndex=-1;aiRender();let e=aiEl('aiStatus');if(e)e.textContent='已清除本次草稿与已审核内容。'}
 function aiText(parent,tag,value){let e=document.createElement(tag);e.textContent=value;parent.appendChild(e);return e}
 function aiAction(parent,label,fn){let b=aiText(parent,'button',label);b.className='ghost';b.type='button';b.onclick=fn;return b}
 function aiRender(){
@@ -1059,9 +1059,9 @@ async function aiGenerateFromPanel(){
  if(!aiEl('aiConsent').checked){status.textContent='请先确认本次联网授权。';return}
  let config={url:aiEl('aiUrl').value,model:aiEl('aiModel').value,key:aiEl('aiKey').value};
  let input={domain:aiEl('aiDomain').value,theme:aiEl('aiTheme').value,level:aiEl('aiLevel').value,count:Number(aiEl('aiCount').value)};
- aiEl('aiConsent').checked=false;aiClearKey();aiBusy=true;button.disabled=true;status.textContent='正在生成，最多等待25秒…';
- try{let items=await aiGenerate(config,input);if(aiEl('aiStatus')!==status)return;aiDraft=items;status.textContent='生成成功，请逐题核对是否适合孩子后再使用。';aiRender()}
- catch(e){if(aiEl('aiStatus')===status)status.textContent='生成失败：'+e.message+'。原有练习不受影响。'}
+ const generation=++aiGeneration;aiEl('aiConsent').checked=false;aiClearKey();aiBusy=true;button.disabled=true;status.textContent='正在生成，最多等待25秒…';
+ try{let items=await aiGenerate(config,input);if(aiGeneration!==generation||aiEl('aiStatus')!==status)return;aiDraft=items;status.textContent='生成成功，请逐题核对是否适合孩子后再使用。';aiRender()}
+ catch(e){if(aiGeneration===generation&&aiEl('aiStatus')===status)status.textContent='生成失败：'+e.message+'。原有练习不受影响。'}
  finally{config.key='';aiBusy=false;if(aiEl('aiGenerateBtn')===button)button.disabled=false}
 }
 // END V3.1 AI ENGINE
