@@ -1,10 +1,24 @@
 name: Discover public vocabulary photos
 on:
   workflow_dispatch:
+    inputs:
+      online:
+        description: 'Discover new public photos (off = migrate existing only)'
+        type: boolean
+        default: false
+      target:
+        description: 'Target total candidate count'
+        type: number
+        default: 500
+      per_word:
+        description: 'Maximum candidates per word'
+        type: number
+        default: 8
   push:
     branches: [main]
     paths:
-      - 'scripts/discover_public_photos.py'
+      - 'scripts/publish_photo_catalog.py'
+      - 'tests/test_photo_catalog.py'
       - '.github/workflows/discover-photos.yml'
 permissions:
   contents: write
@@ -14,7 +28,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,19 +37,26 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install Pillow==11.3.0
-      - run: python scripts/discover_public_photos.py
+      - run: python -m unittest discover -s tests -p test_photo_catalog.py -v
+      - name: Build binary catalog
+        env:
+          ONLINE: ${{ inputs.online }}
+          TARGET: ${{ inputs.target }}
+          PER_WORD: ${{ inputs.per_word }}
+        run: |
+          args=(--target "${TARGET:-500}" --per-word "${PER_WORD:-8}")
+          if [ "$ONLINE" = "true" ]; then args+=(--online); fi
+          python scripts/publish_photo_catalog.py "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
-          name: discovered-photo-candidates
-          path: dist/growthgarden-photo-pack.json
-      - name: Audit and publish
+          name: public-photo-catalog-v3
+          path: assets/photos/v3/
+      - name: Publish generated catalog
         run: |
-          cp dist/growthgarden-photo-pack.json assets/photos/approved-candidates.json
-          python scripts/audit_media.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/photos/approved-candidates.json
+          git add assets/photos/v3/
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Expand public vocabulary photo candidates"
+          git commit -m "Publish V3 public photo catalog (pending visual review)"
           git pull --rebase origin main
           git push origin HEAD:main
