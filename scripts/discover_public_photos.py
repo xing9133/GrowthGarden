@@ -30,7 +30,8 @@ def build():
     photos=list(old["photos"]); seen={r["file"].replace(" ","_") for r in photos}; hashes={hashlib.sha256(base64.b64decode(r["data"].split(",",1)[1])).hexdigest() for r in photos}
     failures=[]
     for word,q in QUERIES.items():
-        if any(r["word"]==word for r in photos): continue
+        if len(photos)>=100: break
+        if sum(r["word"]==word for r in photos)>=3: continue
         try:
             for p in search(q):
                 name=p["title"].removeprefix("File:"); key=name.replace(" ","_")
@@ -50,9 +51,11 @@ def build():
                     data="data:image/jpeg;base64,"+base64.b64encode(b).decode()
                     if len(data)>=180000: continue
                     photos.append({"word":word,"file":name,"author":author,"license":lic,"license_url":LICENSES[lic],"source":"https://commons.wikimedia.org/wiki/File:"+quote(key),"review":"pending_visual","changes":"EXIF orientation; resized and JPEG compressed","data":data})
-                    seen.add(key);hashes.add(digest);print("OK",word,name,flush=True);break
+                    seen.add(key);hashes.add(digest);print("OK",word,name,flush=True)
+                    if sum(r["word"]==word for r in photos)>=3 or len(photos)>=100: break
                 except Exception as e: print("skip",word,str(e),flush=True)
-            else: failures.append({"word":word,"error":"no eligible candidate"})
+            else:
+                if sum(r["word"]==word for r in photos)<3: failures.append({"word":word,"error":"fewer than three eligible candidates"})
         except Exception as e: failures.append({"word":word,"error":str(e)})
         time.sleep(.5)
     out=ROOT/"dist";out.mkdir(exist_ok=True)
