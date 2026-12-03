@@ -41,12 +41,31 @@ class GrowthGardenE2E(unittest.TestCase):
         if steps: self.page.locator('#steps').select_option(steps)
         self.page.locator('#count').select_option('3')
         self.page.get_by_role('button', name='开始游戏').click()
+        self.page.wait_for_function('photoScoringReady()')
 
     def records(self):
         return self.page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).records")
 
     def answer(self):
         return self.page.evaluate('byId[qNow().correct].name')
+
+    def test_v331_real_photos_and_comic_gallery(self):
+        self.page.get_by_role('button', name='开始真实照片训练').click()
+        expect(self.page.locator('.opt')).to_have_count(3)
+        expect(self.page.locator('.opt img[data-starter-photo]')).to_have_count(3)
+        self.page.wait_for_function('photoScoringReady()')
+        self.assertTrue(self.page.evaluate("qNow().opts.every(hasTrainingPhoto)"))
+        self.page.locator('[data-nav=comiclibrary]').click()
+        expect(self.page.locator('.comic-cover')).to_have_count(50)
+        self.page.locator('.comic-cover').first.click()
+        expect(self.page.locator('.book-page img')).to_be_visible()
+        self.page.get_by_role('button', name='下一页').click()
+        expect(self.page.locator('.book-page img')).to_be_visible()
+        self.page.get_by_role('button', name='返回漫画库').click()
+        expect(self.page.locator('.comic-cover')).to_have_count(50)
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('#childVoice')).to_be_visible()
+        expect(self.page.get_by_role('button', name='试听鼓励语音')).to_be_visible()
 
     def test_home_and_mobile(self):
         expect(self.page.locator('.module')).to_have_count(6)
@@ -840,7 +859,7 @@ class GrowthGardenE2E(unittest.TestCase):
     def test_v33_mobile_parent_and_offline_personalization(self):
         self.page.set_viewport_size({'width': 360, 'height': 800})
         self.page.locator('[data-nav=parent]').click()
-        expect(self.page.locator('#releaseHealth')).to_contain_text('V3.3.0')
+        expect(self.page.locator('#releaseHealth')).to_contain_text('V3.3.1')
         self.assertTrue(self.page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
         self.page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=60000)
         self.page.evaluate("aiLibraryAdd({title:'找杯子',prompt:'请找一个杯子',answer:'指向杯子',hint:'看桌上',activity:'用杯子练习',domain:'language',level:'easy'})")
