@@ -204,6 +204,48 @@ class GrowthGardenE2E(unittest.TestCase):
         self.assertEqual(self.records()[-1]['status'], 'independent')
         self.assertEqual(self.records()[-1]['attempts'], 3)
 
+    def test_indexeddb_legacy_photo_migration_and_reload(self):
+        if os.getenv('TEST_FILE_MODE') == '1':
+            self.skipTest('IndexedDB persistence requires stable HTTP origin')
+        self.page.wait_for_function("photoDB !== null && photoStatus === 'IndexedDB 已就绪'")
+        self.page.evaluate("""async () => {
+            photoDB.close();
+            await new Promise((resolve,reject) => {const r=indexedDB.deleteDatabase('growthgarden-media-v1');r.onsuccess=resolve;r.onerror=reject;r.onblocked=reject});
+            localStorage.setItem('growthGarden-photos-v1',JSON.stringify({garbage:['data:image/jpeg;base64,YQ==']}));
+        }""")
+        self.page.reload()
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        self.assertEqual(self.page.evaluate("photoList('garbage').length"),1)
+        self.assertIsNone(self.page.evaluate("localStorage.getItem('growthGarden-photos-v1')"))
+        self.page.reload()
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        self.assertEqual(self.page.evaluate("photoList('garbage').length"),1)
+
+    def test_indexeddb_1000_photo_capacity_and_review_persistence(self):
+        if os.getenv('TEST_FILE_MODE') == '1':
+            self.skipTest('IndexedDB persistence requires stable HTTP origin')
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        result = self.page.evaluate("""async () => {
+            const canvas=document.createElement('canvas');canvas.width=canvas.height=2;const ctx=canvas.getContext('2d');
+            const items={};
+            for(let n=0;n<1000;n++){const id=W[Math.floor(n/20)].id;ctx.fillStyle='rgb('+n%256+','+Math.floor(n/256)+',100)';ctx.fillRect(0,0,2,2);(items[id]??=[]).push(canvas.toDataURL('image/png'))}
+            await writePhotoDB(Object.entries(items).map(([id,a])=>photoWordRecord(id,a,{})),[],true);
+            hydratePhotoRecords(await readPhotoDB());
+            const row={word:'garbage',file:'Example.jpg',author:'Test',license:'CC0 1.0',license_url:'https://creativecommons.org/publicdomain/zero/1.0/',source:'https://commons.wikimedia.org/wiki/File:Example.jpg',data:'data:image/jpeg;base64,YQ=='};
+            await queuePhotoRows([row]);return [photoCount(),pendingPack.length];
+        }""")
+        self.assertEqual(result,[1000,1])
+        self.page.reload()
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        self.assertEqual(self.page.evaluate("[photoCount(),pendingPack.length]"),[1000,1])
+        self.page.locator('[data-nav=parent]').click()
+        expect(self.page.locator('#packPreview')).to_contain_text('已存 1000/1000 张')
+        self.page.get_by_role('button',name='拒绝',exact=True).click()
+        expect(self.page.locator('#packPreview')).to_contain_text('待审核 0 张')
+        self.page.reload()
+        self.page.wait_for_function("photoStatus === 'IndexedDB 已就绪'")
+        self.assertEqual(self.page.evaluate("[photoCount(),pendingPack.length,photoDecisions.size]"),[1000,0,1])
+
     def test_photo_coverage_and_search(self):
         self.page.locator('[data-nav=parent]').click()
         expect(self.page.get_by_role('heading', name='词汇库与图片覆盖')).to_be_visible()
