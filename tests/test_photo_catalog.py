@@ -85,5 +85,23 @@ class PhotoCatalogTests(unittest.TestCase):
             self.assertEqual(result[0]["original_kind"],"normalized_full")
             self.assertEqual(read_catalog(dest),result)
 
+    def test_online_batch_limit_and_uncovered_word_priority(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); dest=root/"v3"; legacy=root/"missing.json"
+            raw=self.raw()
+            def result(q):
+                return [{"title":"File:"+q+".jpg","imageinfo":[{
+                    "url":"https://upload.wikimedia.org/"+q+".jpg",
+                    "mime":"image/jpeg","size":len(raw),
+                    "extmetadata":{"Artist":{"value":"Test"},"LicenseShortName":{"value":"CC0 1.0"}}}]}]
+            with patch("publish_photo_catalog.QUERIES",{"fire":"fire","cat":"cat"}), patch("publish_photo_catalog.seed_search",return_value=[]), patch("publish_photo_catalog.search",side_effect=result) as search_mock, patch("publish_photo_catalog.fetch",return_value=raw), patch("publish_photo_catalog.time.sleep"):
+                rows=collect(dest,legacy,500,8,True,max_new=1)
+                self.assertEqual(len(rows),1)
+                self.assertEqual(rows[0]["word"],"fire")
+                search_mock.assert_called_once_with("fire")
+                search_mock.reset_mock()
+                collect(dest,legacy,500,8,True,max_new=1)
+                self.assertEqual(search_mock.call_args_list[0].args,("cat",))
+
 if __name__=="__main__":
     unittest.main()
