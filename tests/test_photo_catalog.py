@@ -5,10 +5,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from publish_photo_catalog import collect, make_row, publish, read_catalog, digest
+from publish_photo_catalog import collect, make_row, publish, read_catalog, digest, legacy_fingerprint
 
 class PhotoCatalogTests(unittest.TestCase):
     def raw(self):
@@ -51,6 +52,38 @@ class PhotoCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
                 make_row(Path(tmp),{**self.row(),"license":"unknown"},self.raw())
+
+    def test_restore_legacy_review_key_for_already_published_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); dest=root/"v3"; legacy=root/"legacy.json"
+            raw=self.raw()
+            row={**self.row(),"data":"data:image/jpeg;base64,"+base64.b64encode(raw).decode()}
+            legacy.write_text(json.dumps({"photos":[row]}))
+            old=make_row(dest,self.row(),raw)
+            publish(dest,[old],[])
+            result=collect(dest,legacy,500,8,False)
+            self.assertEqual(len(result),1)
+            self.assertEqual(result[0]["id"],old["id"])
+            self.assertEqual(result[0]["legacy_fingerprint"],legacy_fingerprint(row["data"]))
+            self.assertEqual(result[0]["legacy_source"],row["source"])
+
+    def test_backfill_preserves_preview_and_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); dest=root/"v3"; legacy=root/"missing.json"
+            raw=self.raw()
+            old=make_row(dest,self.row(),raw)
+            publish(dest,[old],[])
+            meta={"query":{"pages":{"1":{"title":"File:Example.jpg","imageinfo":[
+                {"url":"https://upload.wikimedia.org/example.jpg","mime":"image/jpeg",
+                 "extmetadata":{"Artist":{"value":"Test"},"LicenseShortName":{"value":"CC0 1.0"}}}]}}}}
+            with patch("publish_photo_catalog.fetch",side_effect=[json.dumps(meta).encode(),raw]), patch("publish_photo_catalog.time.sleep"):
+                result=collect(dest,legacy,500,8,False,True)
+            self.assertEqual(len(result),1)
+            self.assertEqual(result[0]["id"],old["id"])
+            self.assertEqual(result[0]["thumbnail"],old["thumbnail"])
+            self.assertEqual(result[0]["original"]["width"],900)
+            self.assertEqual(result[0]["original_kind"],"normalized_full")
+            self.assertEqual(read_catalog(dest),result)
 
 if __name__=="__main__":
     unittest.main()
