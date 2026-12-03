@@ -463,7 +463,8 @@ class GrowthGardenE2E(unittest.TestCase):
         self.page.reload()
         self.page.locator('[data-nav=parent]').click()
         expect(self.page.locator('.stat b').first).to_have_text('1')
-        self.page.get_by_role('button', name='检查离线资源').click()
+        offline_panel = self.page.locator('section.panel').filter(has=self.page.get_by_role('heading', name='安装与离线使用', exact=True))
+        offline_panel.get_by_role('button', name='检查离线资源', exact=True).click()
         expect(self.page.locator('#pwaState')).to_contain_text('已缓存')
         self.context.set_offline(False)
 
