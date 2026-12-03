@@ -40,7 +40,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 140
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,13 +55,15 @@ jobs:
         env:
           ONLINE: ${{ inputs.online || (github.event_name == 'push' && contains(github.event.head_commit.message, '[photo-batch]')) }}
           BACKFILL: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill }}
-          TARGET: ${{ inputs.target || (contains(github.event.head_commit.message, '[photo-batch-1000]') && '1000') || '500' }}
+          TARGET: ${{ inputs.target || '500' }}
           PER_WORD: ${{ inputs.per_word }}
           MAX_NEW: ${{ inputs.max_new }}
-          BATCHES: ${{ inputs.batches || (contains(github.event.head_commit.message, '[photo-batch-1000]') && '8') || '4' }}
+          BATCHES: ${{ inputs.batches || '4' }}
         run: |
           set -euo pipefail
           target="${TARGET:-500}"
+          if ! [[ "$target" =~ ^[1-9][0-9]*$ ]]; then echo "Invalid target"; exit 1; fi
+          target=$((target > 500 ? 500 : target))
           batches="${BATCHES:-4}"
           if [ "$ONLINE" != "true" ]; then batches=1; fi
           if ! [[ "$batches" =~ ^[1-8]$ ]]; then echo "Invalid batch count"; exit 1; fi
