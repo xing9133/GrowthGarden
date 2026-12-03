@@ -1,0 +1,51 @@
+{
+  "format": "growthgarden-visual-review-v1",
+  "reviewed": 15,
+  "excluded": [
+    {
+      "id": "0785e5ae8ee68f18aa21be5fca1402690ef4e0aa4b2bb528fadd6df130af7062",
+      "reason": "Delivery van rather than courier"
+    },
+    {
+      "id": "120d692b57dd59e3be90fef35dbf6f62350cba2a6e52321862dd0dc5ba68ccaa",
+      "reason": "Delivery van rather than courier"
+    },
+    {
+      "id": "4bd867c5b33ee69e9024db227e8f9acf14616ea4a1284f80786f14b72c8f3698",
+      "reason": "Historic parcel sorting work rather than clear courier"
+    },
+    {
+      "id": "a37f3263a7a323b3a0ebc72d8ab0b4f68a73f795a7fadb89d19265a8f88c08ef",
+      "reason": "Rail parcel trolley and distant worker"
+    },
+    {
+      "id": "540f3c7b25056f781b87cd6b293240a2f8ce28a5dc45a8fefc263184a9ae2782",
+      "reason": "Group dining, occupational role not visible"
+    },
+    {
+      "id": "94e41c53104ee67e93fe1a71ef72c229e35b8a6782c0008484b47ddb1bb5fc4a",
+      "reason": "Paramedic uniform, not clear firefighting role"
+    },
+    {
+      "id": "99e56f80d91295ca9e4c73e4f907509f22f7b62db3a839511397a63b17b73fe9",
+      "reason": "Museum mannequin"
+    },
+    {
+      "id": "a3786cc34d659e0959475d7c1034ed0c9280ae54c60d2f38e7af533486eb6625",
+      "reason": "Clothing text close-up"
+    },
+    {
+      "id": "22618c2e46b05c079b6e352c77afa1dfb49e2496d00abaf12dfe24d85db58e7e",
+      "reason": "Empty dental clinic"
+    },
+    {
+      "id": "9e19f0e7b011162e13335d1e9cb0b40aef7cef981726a07699b6e14886826ca7",
+      "reason": "Dental storefront"
+    },
+    {
+      "id": "c422d7cf2438eb65aaf38bde91b3ac96a588bcf09223b3ed8073201d21afdd5c",
+      "reason": "Empty dental chair"
+    }
+  ],
+  "note": "Exclusions apply to public candidate review queues, not already approved personal records. Unflagged samples are not automatically approved."
+}
