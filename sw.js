@@ -1,5 +1,5 @@
 /* Public static application shell only; never intercept personal data or external services. */
-const VERSION='3.0.5.2';
+const VERSION='3.0.5.4';
 const SCOPE=self.registration.scope;
 const PREFIX='growthgarden-shell:'+SCOPE+':';
 const CACHE=PREFIX+VERSION;
