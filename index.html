@@ -1168,7 +1168,7 @@ function aiLibraryOpenEdit(id){
 
 
 const AI_BACKUP_FORMAT='growthgarden-ai-library-backup-v1',AI_CONFIG_KEY='growthgarden-ai-config-v1';
-let aiImportPreview=null,aiRequestController=null;
+let aiImportPreview=null,aiRequestController=null,aiImportGeneration=0;
 function aiConfigClean(input){
  const provider=input?.provider;if(!Object.hasOwn(AI_PROVIDERS,provider))throw Error('服务类型无效');
  const url=aiEndpoint(input.url),model=String(input.model||'').trim();
@@ -1214,12 +1214,12 @@ function aiMergeBackup(rows,storage=localStorage){
 function aiDownloadBackup(){
  try{download('GrowthGarden_AI_library.json',aiExportLibrary(),'application/json');aiLibraryStatus('已发起独立题库备份下载，请私下保存。')}catch(e){aiLibraryStatus('导出失败：'+e.message)}
 }
-function aiCancelImport(){aiImportPreview=null;aiEl('aiImportReview')?.replaceChildren()}
+function aiCancelImport(){aiImportGeneration++;aiImportPreview=null;aiEl('aiImportReview')?.replaceChildren()}
 async function aiReadBackup(el){
- const file=el.files?.[0];el.value='';aiCancelImport();if(!file)return;
+ const file=el.files?.[0];el.value='';aiCancelImport();if(!file)return;const generation=aiImportGeneration;
  try{
   if(file.size>3000000)throw Error('备份文件超过3MB');
-  const rows=aiParseBackup(await file.text()),root=aiEl('aiImportReview');if(!root)return;
+  const rows=aiParseBackup(await file.text()),root=aiEl('aiImportReview');if(!root||generation!==aiImportGeneration)return;
   aiImportPreview=rows;root.replaceChildren();
   aiText(root,'h4','导入待审核：'+rows.length+'项（尚未入库）');
   aiText(root,'p','请逐项展开核对题目、示范、情境及提示。导入只合并新题，重复题保留原版本。');
@@ -1235,7 +1235,7 @@ function aiRequestButtons(disabled){for(const id of ['aiGenerateBtn','aiTestBtn'
 function aiPanel(){return '<section class="panel" id="aiPanel"><h3>AI 家庭训练内容生成（家长专用）</h3><p class="small">可选联网功能；仅发送下面所选的通用训练参数，不读取姓名、照片、语音、观察或练习记录。密钥只在当前页面输入，不保存。第三方接口可能记录请求或收费，浏览器跨域限制可能导致连接失败。生成内容必须由家长审核；不用于临床评估、不自动计分。</p><div class="obs-grid"><label>模型服务<select id="aiProvider" onchange="aiProviderChanged()"><option value="openai">OpenAI API</option><option value="deepseek">DeepSeek API</option><option value="custom">兼容接口 / 第三方中转</option></select></label><label>完整接口地址<input id="aiUrl" type="url" value="https://api.openai.com/v1/chat/completions" autocomplete="off"></label><label>模型名称<input id="aiModel" value="gpt-4.1-mini" autocomplete="off" maxlength="100"></label><label>API 密钥<input id="aiKey" type="password" autocomplete="off" maxlength="1000"></label><label>专项生成类型<select id="aiKind">'+aiOptions(AI_KINDS)+'</select></label><label>训练领域<select id="aiDomain">'+aiOptions(AI_DOMAINS)+'</select></label><label>情境<select id="aiTheme">'+aiOptions(AI_THEMES)+'</select></label><label>任务难度<select id="aiLevel">'+aiOptions(AI_LEVELS)+'</select></label><label>题数<select id="aiCount"><option>1</option><option>2</option><option selected>3</option></select></label></div><p><label><input type="checkbox" id="aiConsent"> 我是家长，了解接口费用及数据传输，允许本次发送所选通用参数。</label></p><div class="row"><button class="primary" id="aiGenerateBtn" onclick="aiGenerateFromPanel()">生成训练草稿</button><button class="ghost" id="aiTestBtn" onclick="aiGenerateFromPanel(true)">测试接口</button><button class="ghost" id="aiCancelBtn" disabled onclick="aiCancelRequest()">取消请求</button><button class="ghost" onclick="aiRememberConfig()">保存模型配置（不含密钥）</button><button class="ghost" onclick="aiForgetConfig()">清除模型配置</button><button class="ghost" onclick="aiClearKey()">清除密钥</button><button class="ghost" onclick="aiClearContent()">清除AI内容</button></div><p id="aiStatus" role="status" aria-live="polite"></p><div id="aiResults"></div><div id="aiPractice"></div><p class="small">未配置密钥或网络不可用时，上方本地家庭训练助手和原有题库照常使用。</p></section>'+aiLibraryPanel()}
 function aiProviderChanged(){let p=AI_PROVIDERS[aiEl('aiProvider').value];if(!p)return;aiEl('aiUrl').value=p.url;aiEl('aiModel').value=p.model;aiClearKey();aiEl('aiConsent').checked=false}
 function aiClearKey(){let e=aiEl('aiKey');if(e)e.value=''}
-function aiClearContent(){aiGeneration++;aiDraft=[];aiApproved=[];aiRunIndex=-1;aiRender();let e=aiEl('aiStatus');if(e)e.textContent='已清除本次草稿与练习队列；已保存题库不受影响。'}
+function aiClearContent(){aiRequestController?.abort();aiGeneration++;aiDraft=[];aiApproved=[];aiRunIndex=-1;aiRender();let e=aiEl('aiStatus');if(e)e.textContent='已清除本次草稿与练习队列；已保存题库不受影响。'}
 function aiText(parent,tag,value){let e=document.createElement(tag);e.textContent=value;parent.appendChild(e);return e}
 function aiAction(parent,label,fn){let b=aiText(parent,'button',label);b.className='ghost';b.type='button';b.onclick=fn;return b}
 function aiRender(){
