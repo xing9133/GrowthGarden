@@ -115,3 +115,6 @@ python -m unittest discover -s tests -v
 
 ## V3.0.1
 本地家长训练助手提供6领域、3种参与意愿，0–3道建议题，不调用外部模型。新增公共照片及环境录音候选入口（初始空包），7个有固定下载链接、字节数及SHA256的CC0录音候选，构建工作流输出3秒单声道片段供试听；未试听不得进入计分题库。真实录音仍为2段，未宣称新增照片。44项应用逻辑模拟测试通过，163项缓存资源。V2.9.9云端端到端测试通过，V3.0.1尚待执行。
+
+## V3.0.2
+Seven real environmental recording candidates now bundled; parent approval and revocation stored locally; picture recognition uses only approved clips with clear available visual options. No score before completed playback. 45 logic checks passed in test double.
