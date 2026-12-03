@@ -51,6 +51,13 @@ def asset(dest, raw, kind, maximum):
     return {"path":path, "sha256":sha, "bytes":len(data),
             "width":size[0], "height":size[1]}
 
+def legacy_fingerprint(data):
+    # Same FNV-1a signature as V3.0.4, to preserve existing review decisions.
+    h = 2166136261
+    for ch in data:
+        h = ((h ^ ord(ch)) * 16777619) & 0xffffffff
+    return f"{h:x}-{len(data)}"
+
 def make_row(dest, row, raw, original=None):
     if row.get("license") not in LICENSES or row.get("license_url") != LICENSES[row["license"]]:
         raise ValueError("unsupported license")
@@ -65,6 +72,8 @@ def make_row(dest, row, raw, original=None):
              original=asset(dest, original, "full", 1920) if original else None,
              changes="EXIF orientation; resized and WebP encoded",
              original_kind="normalized_full" if original else "legacy_preview_only")
+    if "data" in row:
+        r["legacy_fingerprint"] = legacy_fingerprint(row["data"])
     return r
 
 def read_catalog(dest):
@@ -80,7 +89,22 @@ def read_catalog(dest):
         data = p.read_bytes()
         if digest(data) != pack["sha256"]:
             raise ValueError("existing pack checksum mismatch")
-        rows.extend(json.loads(data)["photos"])
+        shard = json.loads(data)
+        if shard.get("format") != "growthgarden-photo-shard-v3" or shard.get("word") != pack["word"] or len(shard["photos"]) != pack["count"]:
+            raise ValueError("existing pack metadata mismatch")
+        for r in shard["photos"]:
+            for field, kind in (("thumbnail","thumb"),("original","full")):
+                a = r[field]
+                if a is None and field == "original":
+                    continue
+                if a["path"] != f'{kind}/{a["sha256"]}.webp':
+                    raise ValueError("invalid asset path")
+                binary = (dest / a["path"]).read_bytes()
+                if len(binary) != a["bytes"] or digest(binary) != a["sha256"]:
+                    raise ValueError("existing image checksum mismatch")
+        rows.extend(shard["photos"])
+    if len(rows) != cat["count"]:
+        raise ValueError("catalog count mismatch")
     return rows
 
 def publish(dest, rows, failures):
